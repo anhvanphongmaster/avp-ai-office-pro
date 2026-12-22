@@ -12,4 +12,4 @@ Serve this directory with any static HTTP server and open `index.html` through l
 
 ## Deployment
 
-GitHub Pages can host the static frontend. Backend orchestration and the PC2 Local Runner must be deployed separately.
+GitHub Pages hosts the static frontend through the GitHub Actions workflow in `.github/workflows/pages.yml`. Backend orchestration and the PC2 Local Runner must be deployed separately.
