@@ -1,24 +1,40 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js';
 const canvas=document.querySelector('#office-canvas');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
-const scene=new THREE.Scene();scene.background=new THREE.Color('#101820');scene.fog=new THREE.Fog('#101820',55,115);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#162019');scene.fog=new THREE.Fog('#162019',72,140);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,180);
-const target=new THREE.Vector3(0,1.1,0);let theta=.12,phi=1.03,radius=30;
+const target=new THREE.Vector3(0,1.1,0);let theta=.08,phi=1.03,radius=30;
 function placeCamera(){camera.position.set(radius*Math.sin(theta)*Math.sin(phi),target.y+radius*Math.cos(phi),radius*Math.cos(theta)*Math.sin(phi));camera.lookAt(target)}placeCamera();
-scene.add(new THREE.HemisphereLight('#fff0d6','#35434b',2.05));
-const sun=new THREE.DirectionalLight('#ffe0ac',3.1);sun.position.set(-15,28,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
-const fill=new THREE.DirectionalLight('#9eb9ce',.75);fill.position.set(18,15,-12);scene.add(fill);
+scene.add(new THREE.HemisphereLight('#fff0d6','#35434b',1.25));
+const sun=new THREE.DirectionalLight('#ffe0ac',2.25);sun.position.set(-15,28,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
+const fill=new THREE.DirectionalLight('#9eb9ce',.42);fill.position.set(18,15,-12);scene.add(fill);
 const world=new THREE.Group();scene.add(world);
 const M={
- floor:new THREE.MeshStandardMaterial({color:'#b8b0a3',roughness:.78}),concrete:new THREE.MeshStandardMaterial({color:'#626d75',roughness:.62}),
- wall:new THREE.MeshStandardMaterial({color:'#554239',roughness:.82}),wood:new THREE.MeshStandardMaterial({color:'#4b2c1d',roughness:.72}),
- wood2:new THREE.MeshStandardMaterial({color:'#96704b',roughness:.62}),glass:new THREE.MeshPhysicalMaterial({color:'#a9d1dc',roughness:.12,metalness:.08,transparent:true,opacity:.22,side:THREE.DoubleSide}),
+ floor:new THREE.MeshStandardMaterial({color:'#d0c5b3',roughness:.48,metalness:.035}),concrete:new THREE.MeshStandardMaterial({color:'#69747a',roughness:.62}),
+ wall:new THREE.MeshStandardMaterial({color:'#756858',roughness:.82}),wood:new THREE.MeshStandardMaterial({color:'#4b2c1d',roughness:.72}),
+ wood2:new THREE.MeshStandardMaterial({color:'#96704b',roughness:.62}),glass:new THREE.MeshPhysicalMaterial({color:'#d3e1df',roughness:.1,metalness:.025,transparent:true,opacity:.13,side:THREE.DoubleSide}),
  frame:new THREE.MeshStandardMaterial({color:'#232b30',metalness:.55,roughness:.42}),glow:new THREE.MeshStandardMaterial({color:'#ffca74',emissive:'#ff9d35',emissiveIntensity:2.4}),
  dark:new THREE.MeshStandardMaterial({color:'#11191f',roughness:.55}),stone:new THREE.MeshStandardMaterial({color:'#dfd5c2',roughness:.88})
 };
+// Procedural architectural surface maps: warm honed stone and vertical timber grain.
+function makeSurface(base,vein,repeatX,repeatY,grain=false){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
+ g.fillStyle=base;g.fillRect(0,0,512,512);
+ for(let i=0;i<grain?170:240;i++){
+  const x=Math.random()*512,y=Math.random()*512,a=.018+Math.random()*.045;
+  g.strokeStyle=vein;g.globalAlpha=a;g.lineWidth=grain?1+Math.random()*2:1;
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+(grain?Math.random()*3-1.5:18+Math.random()*70),y+(grain?26+Math.random()*140:Math.random()*8-4));g.stroke();
+ }
+ g.globalAlpha=1;
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);t.anisotropy=8;return t;
+}
+M.floor.map=makeSurface('#cfc4b2','#807769',5,3,false);M.floor.needsUpdate=true;
+M.wood.map=makeSurface('#493126','#d19b62',1.2,2.4,true);M.wood.needsUpdate=true;
+M.wood2.map=makeSurface('#876044','#d8b47e',1.2,2,true);M.wood2.needsUpdate=true;
 function box(p,w,h,d,m,x,y,z,cast=true,receive=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=receive;p.add(o);return o}
 function line(p,x1,z1,x2,z2,y,t=.05){const len=Math.hypot(x2-x1,z2-z1),o=box(p,len,t,.06,M.glow,(x1+x2)/2,y,(z1+z2)/2,false,false);o.rotation.y=-Math.atan2(z2-z1,x2-x1);return o}
 function texture(title,sub='',w=1024,h=256){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#171d23';g.beginPath();g.roundRect(8,8,w-16,h-16,34);g.fill();g.strokeStyle='#d9bd8b';g.lineWidth=8;g.stroke();g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff5e4';g.font='bold 66px Arial';g.fillText(title,w/2,sub?h*.42:h*.53,w-80);if(sub){g.fillStyle='#d9d2c6';g.font='36px Arial';g.fillText(sub,w/2,h*.76,w-80)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
@@ -128,23 +144,33 @@ function potPlant(x,z,s=1){
  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.25*s,.34*s,.48*s,20),ceramic);pot.position.set(x,.42*s,z);world.add(pot);
  const soil=new THREE.Mesh(new THREE.CylinderGeometry(.24*s,.24*s,.07*s,18),new THREE.MeshStandardMaterial({color:'#3b2b1d'}));soil.position.set(x,.67*s,z);world.add(soil);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.045*s,.075*s,1.0*s,8),new THREE.MeshStandardMaterial({color:'#735037'}));trunk.position.set(x,1.18*s,z);world.add(trunk);
- for(let i=0;i<7;i++){const a=i*Math.PI*2/7,leaf=new THREE.Mesh(new THREE.SphereGeometry(.22*s,10,8),i%2?foliage:foliageLight);leaf.scale.set(.62,1.55,.48);leaf.position.set(x+Math.cos(a)*.27*s,1.68*s+(i%3)*.09*s,z+Math.sin(a)*.27*s);leaf.rotation.z=-Math.cos(a)*.35;leaf.rotation.x=Math.sin(a)*.25;world.add(leaf)}
+ const leafGeometry=new THREE.SphereGeometry(1,8,7);
+ for(let i=0;i<13;i++){const a=i*Math.PI*2/13,reach=(.32+(i%3)*.09)*s,height=(.68+(i%4)*.12)*s;
+  const leaf=new THREE.Mesh(leafGeometry,i%3===0?foliageLight:foliage);leaf.scale.set(.12*s,height*.58,.25*s);
+  leaf.position.set(x+Math.cos(a)*reach,1.02*s+height*.36,z+Math.sin(a)*reach);
+  leaf.rotation.y=-a;leaf.rotation.z=-Math.cos(a)*.46;leaf.rotation.x=Math.sin(a)*.46;world.add(leaf);
+ }
 }
 function floorTree(){
  const soilMat=new THREE.MeshStandardMaterial({color:'#30291f',roughness:1});
  const bed=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.34,.28,64),soilMat);bed.position.set(0,.28,2.35);world.add(bed);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.43,.055,10,72),M.glow);ring.rotation.x=Math.PI/2;ring.position.set(0,.31,2.35);world.add(ring);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2.35,12),new THREE.MeshStandardMaterial({color:'#765139',roughness:.9}));trunk.position.set(0,1.48,2.35);world.add(trunk);
- const crownPositions=[[-.55,2.6,2.15],[.5,2.75,2.25],[0,3.05,2.55],[-.2,2.65,2.75],[.58,2.45,2.58],[0,2.35,2.22],[-.7,2.4,2.55]];
- crownPositions.forEach((v,i)=>{const leaf=new THREE.Mesh(new THREE.SphereGeometry(.62+(i%2)*.1,12,10),i%2?foliage:foliageLight);leaf.scale.set(1,.78,.9);leaf.position.set(...v);world.add(leaf)});
+ const leafGeometry=new THREE.SphereGeometry(1,9,7);
+ for(let layer=0;layer<3;layer++)for(let i=0;i<13;i++){
+  const a=i*Math.PI*2/13+layer*.24,r=.38+(i%4)*.13;
+  const leaf=new THREE.Mesh(leafGeometry,(i+layer)%3===0?foliageLight:foliage);
+  leaf.scale.set(.34,.16,.72);leaf.position.set(Math.cos(a)*r,2.38+layer*.36+(i%3)*.08,2.35+Math.sin(a)*r);
+  leaf.rotation.y=a;leaf.rotation.x=.18*Math.sin(a);leaf.rotation.z=.22*Math.cos(a);world.add(leaf);
+ }
 }
 function loungeChair(x,z,rot=0){
  const g=new THREE.Group();world.add(g);g.position.set(x,0,z);g.rotation.y=rot;
- const cream=new THREE.MeshStandardMaterial({color:'#e8dfd0',roughness:.86});
- box(g,1.05,.32,.92,cream,0,.58,0);
- box(g,1.05,.9,.2,cream,0,1.08,-.36);
- box(g,.18,.52,.9,cream,-.48,.78,0);box(g,.18,.52,.9,cream,.48,.78,0);
- for(const dx of [-.38,.38])for(const dz of [-.31,.31])box(g,.08,.38,.08,metal,dx,.23,dz,false,false);
+ const cream=new THREE.MeshStandardMaterial({color:'#e8dfd0',roughness:.9});
+ const cushion=new THREE.Mesh(new RoundedBoxGeometry(1.12,.34,.92,4,.12),cream);cushion.position.set(0,.62,0);cushion.castShadow=true;g.add(cushion);
+ const back=new THREE.Mesh(new RoundedBoxGeometry(1.12,.92,.22,4,.13),cream);back.position.set(0,1.12,-.34);back.castShadow=true;g.add(back);
+ for(const dx of [-.49,.49]){const arm=new THREE.Mesh(new RoundedBoxGeometry(.2,.58,.88,4,.09),cream);arm.position.set(dx,.82,.02);arm.castShadow=true;g.add(arm)}
+ for(const dx of [-.38,.38])for(const dz of [-.31,.31])box(g,.07,.34,.07,metal,dx,.24,dz,false,false);
 }
 function lobbyFurniture(){
  // A pair of low lounge chairs and a round coffee table in front of the AVP logo wall.
@@ -211,7 +237,11 @@ for(const x of [-13.05,13.05]){const l=new THREE.PointLight('#ffba69',.7,4);l.po
 // Background landscaping: stylized evergreen and broadleaf trees outside the rear and side perimeter.
 function landscapeTree(x,z,h=4){
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,h*.55,9),new THREE.MeshStandardMaterial({color:'#4d392b',roughness:1}));trunk.position.set(x,h*.275,z);world.add(trunk);
- for(let i=0;i<5;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry(.72+(i%2)*.16,10,8),i%2?foliage:foliageLight);crown.scale.set(.9,1.25,.85);crown.position.set(x+Math.sin(i*1.3)*.55,h*.55+i*.38,z+Math.cos(i*1.3)*.48);world.add(crown)}
+ const leafGeo=new THREE.SphereGeometry(1,8,7);
+ for(let i=0;i<24;i++){const a=i*2.399,r=.25+(i%5)*.19,layer=Math.floor(i/8);
+  const crown=new THREE.Mesh(leafGeo,i%4===0?foliageLight:foliage);
+  crown.scale.set(.34,.24,.48);crown.position.set(x+Math.cos(a)*r,h*.52+layer*.32+(i%3)*.07,z+Math.sin(a)*r);
+  crown.rotation.y=a;crown.rotation.z=.16*Math.sin(a);world.add(crown)}
 }
 [[-17,-10],[-14,-11],[-10,-10],[10,-10],[14,-11],[17,-10],[-17,1],[17,1],[-17,9],[17,9]].forEach((p,i)=>landscapeTree(p[0],p[1],i%2?3.7:4.5));
 
