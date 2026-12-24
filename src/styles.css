@@ -10,7 +10,7 @@ body{background:#101820}
 .brand-lockup strong{display:block;font-size:15px;letter-spacing:.15em}
 .brand-lockup small{display:block;margin-top:3px;color:#c3c9cb;font-size:9px;letter-spacing:.18em}
 .view-controls{gap:7px}
-.view-controls button{border:1px solid rgba(218,189,137,.38);background:rgba(17,26,33,.78);color:#eee4d0;padding:9px 13px;border-radius:8px;font:600 11px inherit;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(8px)}
+.view-controls button{border:1px solid rgba(218,189,137,.38);background:rgba(17,26,33,.78);color:#eee4d0;padding:9px 13px;border-radius:8px;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(8px)}
 .view-controls button:hover{border-color:#f0c778;background:rgba(65,48,30,.84)}
 .scene-caption{position:absolute;left:clamp(14px,3vw,42px);top:96px;z-index:3;color:#d9c59f;font-size:10px;letter-spacing:.16em;text-shadow:0 2px 6px #000}
 .live-dot{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#eab96b;box-shadow:0 0 12px #eab96b}
