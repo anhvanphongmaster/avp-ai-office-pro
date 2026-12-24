@@ -647,29 +647,29 @@ function floorForRoom(room) {
   group.name = room.id;
   world.add(group);
   const floorMat = room.office === 1 ? M.tileWarm : M.tileCool;
-  const floor = box(group, 0, .13, 0, room.width, .18, room.depth, floorMat, { castShadow: false });
+  const floor = box(group, 0, .075, 0, room.width, .03, room.depth, floorMat, { castShadow: false });
   floor.userData.room = room;
   roomFloors.push(floor);
+  // Fine tile joints sit directly on the shared finished floor level.
   for (let z = -room.depth / 2 + 1.05; z < room.depth / 2; z += 1.15) {
-    box(group, 0, .225, z, room.width - .15, .012, .012, M.wall, { castShadow: false, receiveShadow: false });
+    box(group, 0, .105, z, room.width - .15, .006, .012, M.wall, { castShadow: false, receiveShadow: false });
   }
   for (let x = -room.width / 2 + 1.1; x < room.width / 2; x += 1.2) {
-    box(group, x, .225, 0, .012, .012, room.depth - .15, M.wall, { castShadow: false, receiveShadow: false });
+    box(group, x, .105, 0, .012, .006, room.depth - .15, M.wall, { castShadow: false, receiveShadow: false });
   }
   const edge = room.office === 1 ? M.gold : M.blue;
-  box(group, -room.width / 2 + .09, .245, 0, .035, .02, room.depth - .12, edge, { castShadow: false });
-  box(group, room.width / 2 - .09, .245, 0, .035, .02, room.depth - .12, edge, { castShadow: false });
+  box(group, -room.width / 2 + .09, .115, 0, .035, .012, room.depth - .12, edge, { castShadow: false });
+  box(group, room.width / 2 - .09, .115, 0, .035, .012, room.depth - .12, edge, { castShadow: false });
   const outline = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(room.width - .1, .03, room.depth - .1)),
     new THREE.LineBasicMaterial({ color: room.accent, transparent: true, opacity: .9 })
   );
-  outline.position.y = .25;
+  outline.position.y = .12;
   outline.visible = false;
   group.add(outline);
   roomOutlines.push({ id: room.id, mesh: outline });
   return group;
 }
-
 function furnishIdea(group) {
   meetingSet(group, 0, .55, 5, 1.08);
   whiteboard(group, 0, -3.08, 3.8, 1.45);
@@ -751,8 +751,8 @@ function addHorizontalPartition(x1, x2, z, doorCenters = []) {
   const addSegment = (start, end) => {
     if (end - start < .15) return;
     const mid = (start + end) / 2, width = end - start;
-    box(world, mid, .64, z, width, .92, .16, M.wallWarm);
-    box(world, mid, 1.72, z, width, 1.24, .075, M.glass);
+    box(world, mid, .55, z, width, .92, .16, M.wallWarm);
+    box(world, mid, 1.64, z, width, 1.26, .075, M.glass);
     box(world, mid, 2.38, z, width, .1, .18, M.frame);
   };
   let cursor = x1;
@@ -771,8 +771,8 @@ function addVerticalPartition(x, z1, z2, doorCenters = []) {
   const addSegment = (start, end) => {
     if (end - start < .15) return;
     const mid = (start + end) / 2, length = end - start;
-    box(world, x, .64, mid, .16, .92, length, M.wallWarm);
-    box(world, x, 1.72, mid, .075, 1.24, length, M.glass);
+    box(world, x, .55, mid, .16, .92, length, M.wallWarm);
+    box(world, x, 1.64, mid, .075, 1.26, length, M.glass);
     box(world, x, 2.38, mid, .18, .1, length, M.frame);
   };
   let cursor = z1;
