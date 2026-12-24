@@ -322,7 +322,7 @@ function makeShelf(parent, x, z, rotation = 0) {
 function makeWhiteboard(parent, x, z, width = 2.1, title = "IDEA BOARD") {
   addBox(parent, x, 1.65, z, width + 0.12, 1.32, 0.13, M.frame);
   addBox(parent, x, 1.65, z + 0.073, width, 1.2, 0.022, M.paper);
-  const colors = [M.amber, M.blue, M.plant, M.woodWarm || M.woodLight];
+  const colors = [M.amber, M.blue, M.plant, M.woodLight];
   for (let i = 0; i < 4; i++) {
     addBox(parent, x - width * 0.34 + i * width * 0.22, 1.75 + (i % 2) * 0.08, z + 0.095, 0.34, 0.23, 0.014, colors[i], { castShadow: false });
     addLine(parent, [x - width * 0.36 + i * width * 0.22, 1.42, z + 0.1], [x - width * 0.15 + i * width * 0.22, 1.42, z + 0.1], "#88958b", 0.8);
@@ -411,13 +411,15 @@ function addPartitionX(minX, maxX, z, openings = []) {
   let cursor = minX;
   for (const center of sorted) {
     const gap = 1.38;
-    addPartitionSegmentX(cursor, center - gap / 2, z);
-    addPartitionSegmentX(center + gap / 2, maxX, z);
-    addBox(building, center - gap / 2, 1.43, z, 0.07, 2.85, 0.1, M.frame);
-    addBox(building, center + gap / 2, 1.43, z, 0.07, 2.85, 0.1, M.frame);
-    cursor = maxX;
+    const leftDoor = center - gap / 2;
+    const rightDoor = center + gap / 2;
+    addPartitionSegmentX(cursor, leftDoor, z);
+    addBox(building, leftDoor, 1.43, z, 0.07, 2.85, 0.1, M.frame);
+    addBox(building, rightDoor, 1.43, z, 0.07, 2.85, 0.1, M.frame);
+    addBox(building, center, 2.86, z, gap, 0.08, 0.12, M.frame);
+    cursor = rightDoor;
   }
-  if (sorted.length === 0) addPartitionSegmentX(minX, maxX, z);
+  addPartitionSegmentX(cursor, maxX, z);
 }
 function addPartitionSegmentZ(x, zStart, zEnd) {
   const length = zEnd - zStart;
@@ -428,17 +430,19 @@ function addPartitionSegmentZ(x, zStart, zEnd) {
   addBox(building, x, 2.55, center, 0.12, 0.08, length, M.frame);
 }
 function addPartitionZ(x, minZ, maxZ, openings = []) {
-  if (openings.length === 0) return addPartitionSegmentZ(x, minZ, maxZ);
   const sorted = [...openings].sort((a, b) => a - b);
   let cursor = minZ;
   for (const center of sorted) {
     const gap = 1.35;
-    addPartitionSegmentZ(x, cursor, center - gap / 2);
-    addPartitionSegmentZ(x, center + gap / 2, maxZ);
-    addBox(building, x, 1.42, center - gap / 2, 0.1, 2.82, 0.07, M.frame);
-    addBox(building, x, 1.42, center + gap / 2, 0.1, 2.82, 0.07, M.frame);
-    cursor = maxZ;
+    const nearDoor = center - gap / 2;
+    const farDoor = center + gap / 2;
+    addPartitionSegmentZ(x, cursor, nearDoor);
+    addBox(building, x, 1.42, nearDoor, 0.1, 2.82, 0.07, M.frame);
+    addBox(building, x, 1.42, farDoor, 0.1, 2.82, 0.07, M.frame);
+    addBox(building, x, 2.86, center, 0.12, 0.08, gap, M.frame);
+    cursor = farDoor;
   }
+  addPartitionSegmentZ(x, cursor, maxZ);
 }
 function makeExteriorWallZ(z, xMin, xMax) {
   addBox(building, (xMin + xMax) / 2, 0.46, z, xMax - xMin, 0.82, 0.24, M.wallWarm);
