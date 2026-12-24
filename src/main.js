@@ -1,5 +1,5 @@
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import * as THREE from "./vendor/three.module.js";
+import { OrbitControls } from "./vendor/OrbitControls.js";
 
 const canvas=document.querySelector("#view3d"),sceneBox=document.querySelector("#scene");
 const loading=document.querySelector("#loading"),error=document.querySelector("#error");
@@ -67,5 +67,6 @@ canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect()
 document.querySelector("#error").hidden=true;
 function resize(){const w=sceneBox.clientWidth,h=sceneBox.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(sceneBox);resize();
 function animate(now){requestAnimationFrame(animate);if(cameraMotion){const t=Math.min(1,(now-cameraMotion.start)/cameraMotion.duration),e=t*t*(3-2*t);camera.position.lerpVectors(cameraMotion.from,cameraMotion.to,e);orbit.target.lerpVectors(cameraMotion.fromTarget,cameraMotion.toTarget,e);if(t>=1)cameraMotion=null}orbit.update();renderer.render(scene,camera)}requestAnimationFrame(animate);
-window.addEventListener("error",e=>{if(/WebGL|three|module/i.test(e.message||"")){error.hidden=false;loading.classList.add("done")}});
+window.addEventListener("error",e=>{error.hidden=false;const msg=error.querySelector("span");if(msg)msg.textContent="Chi tiết kỹ thuật: "+(e.message||"Không xác định");loading.classList.add("done")});
+window.addEventListener("unhandledrejection",e=>{error.hidden=false;const msg=error.querySelector("span");if(msg)msg.textContent="Chi tiết kỹ thuật: "+String(e.reason||"Không xác định");loading.classList.add("done")});
 setTimeout(()=>loading.classList.add("done"),700);
