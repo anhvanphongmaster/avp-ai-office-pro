@@ -60,9 +60,21 @@ const outline=[[-14,-6.15],[-12.65,-7.5],[12.65,-7.5],[14,-6.15],[14,6.15],[12.6
 outline.forEach((a,i)=>{const b=outline[(i+1)%outline.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),ang=-Math.atan2(dz,dx);if(i!==5){if(i===3||i===7){const pane=box(world,len,3.05,.07,M.glass,(a[0]+b[0])/2,1.72,(a[1]+b[1])/2,false,false);pane.rotation.y=ang;for(let n=0;n<=8;n++){const t=n/8;pillar(a[0]+dx*t,a[1]+dz*t,3.18)}}else{const w=box(world,len,3.55,.24,M.wall,(a[0]+b[0])/2,1.95,(a[1]+b[1])/2);w.rotation.y=ang}}const cap=box(world,len,.32,.52,M.concrete,(a[0]+b[0])/2,3.78,(a[1]+b[1])/2);cap.rotation.y=ang});
 for(const side of [-1,1]){const start=side<0?-13.35:3.85,end=side<0?-3.85:13.35,step=(end-start)/6;for(let i=0;i<6;i++){const x=start+step*(i+.5);box(world,step-.06,3.08,.055,M.glass,x,1.72,7.34,false,false);pillar(start+i*step,7.34)}}
 box(world,6.15,.34,.58,M.concrete,0,3.74,7.43);
-for(const x of [-2.65,-1.12,1.12,2.65]){const w=Math.abs(x)>2?1.48:1.02;box(world,w,3.02,.06,M.glass,x,1.58,7.23,false,false);box(world,.055,3.02,.09,M.frame,x,1.58,7.18,false,false);if(Math.abs(x)<2)box(world,.045,1,.1,M.glow,x+(x<0?.34:-.34),1.55,7.13,false,false)}
+const frontGlazing=[[-2.55,1.5],[-1.35,.9],[-.4,.78],[.4,.78],[1.35,.9],[2.55,1.5]];
+for(const [x,w] of frontGlazing){box(world,w,3.02,.06,M.glass,x,1.58,7.23,false,false);box(world,.055,3.02,.09,M.frame,x-w/2,1.58,7.18,false,false);box(world,.055,3.02,.09,M.frame,x+w/2,1.58,7.18,false,false)}
+for(const x of [-.1,.1])box(world,.035,.62,.07,M.glow,x,1.6,7.12,false,false)
 for(const side of [-1,1]){for(let z=-5.9;z<=5.9;z+=1.5)box(world,.08,3.12,.09,M.frame,side*13.88,1.72,z,false,false);line(world,side*13.7,-6.1,side*13.7,6.1,3.99,.06)}
 for(let x=-12.5;x<=12.5;x+=1.55)box(world,.045,2.8,.045,M.frame,x,1.55,-7.38,false,false);
+// Rear-wall ribbon windows divided into four bays behind the work areas.
+for(const x of [-11.55,-5.35,5.35,11.55]){
+ const w=Math.abs(x)>10?2.55:2.25;
+ box(world,w,1.72,.055,M.glass,x,2.18,-7.34,false,false);
+ box(world,w,.07,.09,M.frame,x,1.29,-7.29,false,false);
+ box(world,w,.07,.09,M.frame,x,3.07,-7.29,false,false);
+ for(const dx of [-w/2,0,w/2])box(world,.055,1.72,.08,M.frame,x+dx,2.18,-7.29,false,false);
+ box(world,w-.12,.025,.08,M.glow,x,1.34,-7.23,false,false);
+}
+
 for(const side of [-1,1]){const x=side*3.45;box(world,.07,3.15,12.5,M.glass,x,1.7,.05,false,false);for(let z=-6.15;z<=6.15;z+=1.5)box(world,.08,3.2,.08,M.frame,x,1.72,z,false,false)}
 box(world,4.8,4.15,.5,M.wood,0,2.18,-6.65);
 for(let x=-2.25;x<=2.25;x+=.16)box(world,.045,4,.07,M.wood2,x,2.18,-6.35,false,false);
@@ -138,8 +150,8 @@ const lens=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.32,18),metal);lens
 for(let a=0;a<3;a++){const ang=a*Math.PI*2/3,leg=box(world,.07,1.45,.07,metal,-12.15+Math.cos(ang)*.45,.78,5.15+Math.sin(ang)*.45);leg.rotation.z=Math.cos(ang)*-.3;leg.rotation.x=Math.sin(ang)*.3}
 // Rear shelving units behind left and right wings, with book spines.
 function bookshelf(x){
- box(world,3.1,2.55,.35,M.wood2,x,1.45,-7.05);
- for(const y of [.35,1.15,1.95,2.55])box(world,3.1,.09,.48,deskEdge,x,y,-6.78);
+ box(world,3.1,2.55,.22,M.wood,x,1.45,-7.05);
+ for(const y of [.35,1.15,1.95,2.55])box(world,3.1,.075,.38,deskEdge,x,y,-6.82);\n for(const dx of [-1.48,0,1.48])box(world,.07,2.55,.3,M.wood2,x+dx,1.45,-6.8,false,false);
  for(let s=0;s<2;s++)for(let n=0;n<9;n++){const h=.35+(n%3)*.12;box(world,.12,h,.24,new THREE.MeshStandardMaterial({color:['#7a4934','#b18b54','#40565b','#8b7770'][ (n+s)%4],roughness:.85}),x-1.35+n*.32,.4+h/2+s*1.05,-6.8,false,false)}
 }
 bookshelf(-8.9);bookshelf(8.9);
@@ -198,7 +210,7 @@ lobbyFurniture();
 const hedge=new THREE.MeshStandardMaterial({color:'#29432d',roughness:1});
 for(const side of [-1,1]){
  box(world,8.6,.36,.72,hedge,side*8.2,-.01,9.55,false,true);
- for(let i=0;i<7;i++){const x=side*(4.7+i*.98),shrub=new THREE.Mesh(new THREE.SphereGeometry(.42+(i%2)*.08,10,8),foliage);shrub.scale.set(1,.45,.8);shrub.position.set(x,.34,9.5);world.add(shrub)}
+ for(let i=0;i<12;i++){const x=side*(4.25+i*.72);for(let j=0;j<5;j++){const a=j*2.4+i*.61,shrub=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),j%3===0?foliageLight:foliage);shrub.scale.set(.22,.12,.34);shrub.position.set(x+Math.cos(a)*.2,.25+(j%2)*.06,9.5+Math.sin(a)*.22);shrub.rotation.y=a;world.add(shrub)}}
 }
 for(const x of [-13,-9,-5,5,9,13]){
  box(world,.12,.72,.12,M.frame,x,.36,9.15,false,false);
