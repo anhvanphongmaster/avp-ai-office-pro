@@ -1,17 +1,17 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import * as THREE from './vendor/three.module.js';
 
 const canvas=document.querySelector('#office-canvas');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#162019');scene.fog=new THREE.Fog('#162019',72,140);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,180);
 const target=new THREE.Vector3(0,1.1,0);let theta=.035,phi=1.05,radius=27.5;
 function renderScene(){renderer.render(scene,camera)}
 function placeCamera(){camera.position.set(radius*Math.sin(theta)*Math.sin(phi),target.y+radius*Math.cos(phi),radius*Math.cos(theta)*Math.sin(phi));camera.lookAt(target)}placeCamera();
-scene.add(new THREE.HemisphereLight('#fff0d6','#35434b',1.25));
-const sun=new THREE.DirectionalLight('#ffe0ac',2.25);sun.position.set(-15,28,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
+scene.add(new THREE.HemisphereLight('#fff0d6','#35434b',2.0));
+const sun=new THREE.DirectionalLight('#ffe0ac',2.7);sun.position.set(-15,28,18);sun.castShadow=false;scene.add(sun);
 const fill=new THREE.DirectionalLight('#9eb9ce',.42);fill.position.set(18,15,-12);scene.add(fill);
 const world=new THREE.Group();scene.add(world);
 const M={
