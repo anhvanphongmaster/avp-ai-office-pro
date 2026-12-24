@@ -353,9 +353,9 @@ function makeTripodCamera(parent, x, z) {
     addLine(g, [0, 1.15, 0], [Math.cos(angle) * 0.5, 0.08, Math.sin(angle) * 0.5], "#4d5c60");
   }
   addCylinder(g, 0, 0.7, 0, 0.07, 0.07, 0.92, M.metal, 10);
-  addBox(g, 0, 1.28, 0.1, 0.6, 0.38, 0.42, M.dark);
-  addCylinder(g, 0, 1.28, 0.33, 0.16, 0.16, 0.08, M.metal, 20);
-  addCylinder(g, 0, 1.28, 0.39, 0.105, 0.105, 0.035, M.screen, 20);
+  addBox(g, 0, 1.28, -0.1, 0.6, 0.38, 0.42, M.dark);
+  addCylinder(g, 0, 1.28, -0.33, 0.16, 0.16, 0.08, M.metal, 20);
+  addCylinder(g, 0, 1.28, -0.39, 0.105, 0.105, 0.035, M.screen, 20);
 }
 function makeServerRack(parent, x, z) {
   const g = new THREE.Group();
@@ -543,8 +543,9 @@ function furnishVideo(g) {
   addBox(g, 0, 1.62, -4.79, 4.85, 2.4, 0.025, material("#79938a"));
   addBox(g, 0, 0.3, 0.7, 3.4, 0.08, 2.0, M.woodDark);
   makeTripodCamera(g, 0, -1.3);
-  makeSoftbox(g, -2.35, -0.8, 0.1);
-  makeSoftbox(g, 2.35, -0.8, -0.1);
+  makeSoftbox(g, -2.35, -2.4, 0.1);
+  makeSoftbox(g, 2.35, -2.4, -0.1);
+  makePerson(g, 0, -3.35, "#8b9b91", 0);
   makeDesk(g, -2.2, 3.65, { accent:"#c58e53", screenTitle:"EDIT SUITE", kind:"monitor", dual:true });
   makeDisplay(g, 1.65, 1.7, -4.7, 1.55, 0.9, "PREVIEW MONITOR", "monitor", "#d0a06b");
   makePerson(g, 1.8, 3.75, "#788d9a");
