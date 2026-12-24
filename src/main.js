@@ -97,6 +97,13 @@ let lastInteractionAt = 0;
 let lastAdaptiveCheck = 0;
 function requestRender() {
   if (!renderRequestId && !document.hidden) {
+    const now = performance.now();
+    if (lastFrameAt && now - lastFrameAt > 500) {
+      lastFrameAt = 0;
+      fpsWindowStart = 0;
+      fpsFrames = 0;
+      frameSamples = 0;
+    }
     renderRequestId = requestAnimationFrame(renderFrame);
   }
 }
@@ -169,26 +176,47 @@ const roomOutlines = [];
 const roomLabels = [];
 const lightAccents = [];
 
+const boxGeometryCache = new Map();
 function box(parent, x, y, z, w, h, d, mat, options = {}) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  const key = w + "|" + h + "|" + d;
+  let geometry = boxGeometryCache.get(key);
+  if (!geometry) {
+    geometry = new THREE.BoxGeometry(w, h, d);
+    boxGeometryCache.set(key, geometry);
+  }
+  const mesh = new THREE.Mesh(geometry, mat);
   mesh.position.set(x, y, z);
   mesh.castShadow = false;
   mesh.receiveShadow = options.receiveShadow !== false;
   parent.add(mesh);
   return mesh;
 }
+const cylinderGeometryCache = new Map();
 function cylinder(parent, x, y, z, radiusTop, radiusBottom, height, mat, segments = 16, options = {}) {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments), mat);
+  const key = radiusTop + "|" + radiusBottom + "|" + height + "|" + segments;
+  let geometry = cylinderGeometryCache.get(key);
+  if (!geometry) {
+    geometry = new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments);
+    cylinderGeometryCache.set(key, geometry);
+  }
+  const mesh = new THREE.Mesh(geometry, mat);
   mesh.position.set(x, y, z);
   mesh.castShadow = false;
   mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
 }
+const sphereGeometryCache = new Map();
 function sphere(parent, x, y, z, radius, mat, segments = 12, options = {}) {
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, segments, Math.max(8, segments - 2)), mat);
+  const key = radius + "|" + segments;
+  let geometry = sphereGeometryCache.get(key);
+  if (!geometry) {
+    geometry = new THREE.SphereGeometry(radius, segments, Math.max(8, segments - 2));
+    sphereGeometryCache.set(key, geometry);
+  }
+  const mesh = new THREE.Mesh(geometry, mat);
   mesh.position.set(x, y, z);
-  mesh.castShadow = options.castShadow !== false && renderer.shadowMap.enabled;
+  mesh.castShadow = false;
   mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
@@ -947,9 +975,7 @@ function makeStreetLights() {
     box(world, x, .42, 14.9, .72, .75, .72, M.walnut);
     cylinder(world, x, 1.25, 14.9, .055, .07, 1.0, M.frame, 10);
     box(world, x, 1.8, 14.9, .32, .12, .32, M.led, { castShadow: false });
-    const light = new THREE.PointLight(0xffc16b, 1.3, 4.5, 2);
-    light.position.set(x, 1.9, 14.9);
-    world.add(light);
+    // Emissive fixture only: the shared warm key light illuminates the entrance.
   }
 }
 function makeTreeLine() {
