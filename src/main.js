@@ -151,7 +151,8 @@ for(let a=0;a<3;a++){const ang=a*Math.PI*2/3,leg=box(world,.07,1.45,.07,metal,-1
 // Rear shelving units behind left and right wings, with book spines.
 function bookshelf(x){
  box(world,3.1,2.55,.22,M.wood,x,1.45,-7.05);
- for(const y of [.35,1.15,1.95,2.55])box(world,3.1,.075,.38,deskEdge,x,y,-6.82);\n for(const dx of [-1.48,0,1.48])box(world,.07,2.55,.3,M.wood2,x+dx,1.45,-6.8,false,false);
+ for(const y of [.35,1.15,1.95,2.55])box(world,3.1,.075,.38,deskEdge,x,y,-6.82);
+ for(const dx of [-1.48,0,1.48])box(world,.07,2.55,.3,M.wood2,x+dx,1.45,-6.8,false,false);
  for(let s=0;s<2;s++)for(let n=0;n<9;n++){const h=.35+(n%3)*.12;box(world,.12,h,.24,new THREE.MeshStandardMaterial({color:['#7a4934','#b18b54','#40565b','#8b7770'][ (n+s)%4],roughness:.85}),x-1.35+n*.32,.4+h/2+s*1.05,-6.8,false,false)}
 }
 bookshelf(-8.9);bookshelf(8.9);
