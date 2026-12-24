@@ -26,11 +26,11 @@ const saveSkill = skill => dbRequest('readwrite', store => store.put(skill));
 const removeSkill = id => dbRequest('readwrite', store => store.delete(id));
 
 function parseSkill(markdown, fallbackName) {
-  const frontmatter = markdown.match(/^---\\s*\\n([\\s\\S]*?)\\n---/);
+  const frontmatter = markdown.match(/^---\s*\n([\s\S]*?)\n---/);
   const meta = frontmatter?.[1] || '';
-  const name = meta.match(/^name:\\s*(.+)$/m)?.[1]?.trim().replace(/^['"]|['"]$/g, '') || fallbackName;
-  const description = meta.match(/^description:\\s*(.+)$/m)?.[1]?.trim().replace(/^['"]|['"]$/g, '') ||
-    markdown.split(/\\r?\\n/).find(line => line.trim() && !line.startsWith('#') && line !== '---')?.trim() || 'Chưa có mô tả';
+  const name = meta.match(/^name:\s*(.+)$/m)?.[1]?.trim().replace(/^['"]|['"]$/g, '') || fallbackName;
+  const description = meta.match(/^description:\s*(.+)$/m)?.[1]?.trim().replace(/^['"]|['"]$/g, '') ||
+    markdown.split(/\r?\n/).find(line => line.trim() && !line.startsWith('#') && line !== '---')?.trim() || 'Chưa có mô tả';
   return { name, description };
 }
 
@@ -125,10 +125,10 @@ async function importFiles(fileList) {
   let imported = 0;
   for (const [groupName, entries] of groups) {
     const skillEntry = entries.find(entry => entry.file.name.toLowerCase() === 'skill.md') ||
-      (entries.length === 1 && /\\.(md|txt)$/i.test(entries[0].file.name) ? entries[0] : null);
+      (entries.length === 1 && /\.(md|txt)$/i.test(entries[0].file.name) ? entries[0] : null);
     if (!skillEntry) continue;
     const content = await skillEntry.file.text();
-    const fallback = groupName === 'single' ? skillEntry.file.name.replace(/\\.(md|txt)$/i, '') : groupName.split('/').pop();
+    const fallback = groupName === 'single' ? skillEntry.file.name.replace(/\.(md|txt)$/i, '') : groupName.split('/').pop();
     const meta = parseSkill(content, fallback);
     const assets = [];
     for (const entry of entries) {
