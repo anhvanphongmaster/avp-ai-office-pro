@@ -952,6 +952,8 @@ function setNav(view) {
   activeView = view;
   document.querySelectorAll(".nav-item").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
   $("#overviewButton").classList.toggle("active", view === "home");
+  $("#office1Button").classList.toggle("active", view === "office1");
+  $("#office2Button").classList.toggle("active", view === "office2");
 }
 function tweenCamera(target, distance, duration = 950) {
   const direction = camera.position.clone().sub(orbit.target).normalize();
