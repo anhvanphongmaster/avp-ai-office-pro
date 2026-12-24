@@ -109,7 +109,7 @@ button,a{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible{
  .app-header{grid-template-columns:minmax(200px,1fr) minmax(200px,1fr) minmax(290px,1fr);padding:0 18px}
  .sidebar{padding-right:12px;padding-left:12px}.inspector{padding-right:16px;padding-left:16px}
 }
-@media(max-width:900px) and (orientation:landscape){
+@media(orientation:landscape) and (max-height:600px){
  .app-shell{grid-template-rows:54px minmax(0,1fr)}
  .app-header{height:54px;grid-template-columns:165px minmax(0,1fr) auto;padding:0 11px}
  .brand-symbol{width:30px;height:30px;font-size:17px}.brand-wordmark strong{font-size:10px}.brand-wordmark small{font-size:6px;margin-top:3px}
