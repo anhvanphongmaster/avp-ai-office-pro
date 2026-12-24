@@ -1,37 +1,46 @@
 # AVP Office Campus
 
-A new interactive isometric 3D foundation for two connected offices.
+A desktop-first, isometric 3D office building with two separate work areas.
 
-## Office 01 — Creative Studio
-- Idea and research room
-- Content and scriptwriting room
-- AI video and editing studio
-- Publishing and scheduling room
-- Performance analytics room
-- Creative review and handoff room
+## Building layout
 
-## Office 02 — Operations Center
-- Website administration
-- Email center
-- Facebook and TikTok social inbox
-- Zalo center
-- Customer relations
-- Monitoring and reports
+One connected, single-storey architectural cutaway contains:
 
-## Current implementation
-- Three.js real-time 3D scene, built from 3D geometry rather than a static background image.
-- Isometric-style perspective with orbit, zoom, and reset camera controls.
-- Selectable rooms with contextual detail panels.
-- Office navigation, room labels, furniture, partitions, glass perimeter, signage, plants, and staff figures.
-- GitHub Pages deployment through the retained Actions workflow.
+### Office 01 — Creative Studio
+- Idea Lab: research, brainstorming and creative briefs
+- Content Room: writing, scripts and editing
+- Video Studio: production set, camera, lighting and preview
+- Publishing Hub: content calendar and distribution workflow
+
+### Office 02 — Operations Center
+- Website Control: website administration and quality checks
+- Email Center: inbox triage and reply drafts
+- Social Desk: Facebook and TikTok messages/comments
+- Zalo Center: Zalo conversations and routing
+- Customer Relations: CRM, support and case handling
+- Monitoring Room: channel health and operations reporting
+
+The central lobby connects both offices. Interior partitions use low solid walls with glazed upper sections. The front elevation is intentionally cut away so the interior is visible from the default isometric camera.
+
+## Interactions
+- Orbit the model by dragging the 3D scene.
+- Zoom the camera using the mouse wheel/pinch on the 3D canvas or the camera +/- controls.
+- Select a room by clicking its floor or using the room directory.
+- Focus the camera on either office or an individual room.
+- Toggle room labels and reset the camera to campus overview.
+- On phones, portrait mode is replaced by a rotate-to-landscape prompt.
+
+Browser page zoom is disabled through the viewport configuration and gesture/keyboard guards. Camera zoom remains available inside the 3D scene.
 
 ## Run locally
-Serve this directory with a static HTTP server because the app uses ES modules.
-Command: python -m http.server 8000
-Open: http://localhost:8000
+Serve the repository with any static HTTP server because the application uses ES modules.
 
-## Technical scope
-Three.js r170 and OrbitControls are bundled locally under `src/vendor`, so rendering does not depend on a third-party JavaScript CDN at runtime. No bundler is required. This build does not claim that AI agents, databases, email, social integrations, website administration, or PC automation are connected. Room descriptions document the intended responsibilities; future live services should be integrated as separate backend and execution components.
+    python -m http.server 8000
+
+Open http://localhost:8000.
+
+## Technical notes
+Three.js r170 and OrbitControls are bundled locally in src/vendor. The scene is built from Three.js geometry and canvas-based display textures; it is not a static image. This build is an architectural interface foundation. It does not claim that AI agents, website administration, email, Zalo, Facebook, TikTok or PC automation are connected to live services.
 
 ## Deployment
-Every push to main triggers .github/workflows/pages.yml.
+The GitHub Actions workflow in .github/workflows/pages.yml deploys the static application to GitHub Pages on pushes to main.
