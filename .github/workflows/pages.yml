@@ -1,4 +1,4 @@
-name: Deploy Empty AVP Office
+name: Deploy AVP Office Pro
 on:
   push:
     branches: [main]
@@ -14,14 +14,16 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate 3D scene JavaScript
+        run: node --input-type=module --check < src/main.js
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Upload empty site
+      - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
