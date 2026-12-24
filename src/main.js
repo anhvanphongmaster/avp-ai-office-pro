@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js';
+
 const canvas=document.querySelector('#office-canvas');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight);
@@ -24,7 +24,7 @@ const M={
 function makeSurface(base,vein,repeatX,repeatY,grain=false){
  const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
  g.fillStyle=base;g.fillRect(0,0,512,512);
- for(let i=0;i<grain?170:240;i++){
+ for(let i=0;i<(grain?170:240);i++){
   const x=Math.random()*512,y=Math.random()*512,a=.018+Math.random()*.045;
   g.strokeStyle=vein;g.globalAlpha=a;g.lineWidth=grain?1+Math.random()*2:1;
   g.beginPath();g.moveTo(x,y);g.lineTo(x+(grain?Math.random()*3-1.5:18+Math.random()*70),y+(grain?26+Math.random()*140:Math.random()*8-4));g.stroke();
@@ -36,6 +36,16 @@ M.floor.map=makeSurface('#cfc4b2','#807769',5,3,false);M.floor.needsUpdate=true;
 M.wood.map=makeSurface('#493126','#d19b62',1.2,2.4,true);M.wood.needsUpdate=true;
 M.wood2.map=makeSurface('#876044','#d8b47e',1.2,2,true);M.wood2.needsUpdate=true;
 function box(p,w,h,d,m,x,y,z,cast=true,receive=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=receive;p.add(o);return o}
+function roundedBoxGeometry(w,h,d,r=.1){
+ const x=w/2,y=h/2,rr=Math.min(r,w*.24,h*.24);
+ const sh=new THREE.Shape();
+ sh.moveTo(-x+rr,-y);sh.lineTo(x-rr,-y);sh.quadraticCurveTo(x,-y,x,-y+rr);
+ sh.lineTo(x,y-rr);sh.quadraticCurveTo(x,y,x-rr,y);
+ sh.lineTo(-x+rr,y);sh.quadraticCurveTo(-x,y,-x,y-rr);
+ sh.lineTo(-x,-y+rr);sh.quadraticCurveTo(-x,-y,-x+rr,-y);
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:rr*.22,bevelThickness:rr*.22,curveSegments:6});
+ geo.translate(0,0,-d/2);geo.computeVertexNormals();return geo;
+}
 function line(p,x1,z1,x2,z2,y,t=.05){const len=Math.hypot(x2-x1,z2-z1),o=box(p,len,t,.06,M.glow,(x1+x2)/2,y,(z1+z2)/2,false,false);o.rotation.y=-Math.atan2(z2-z1,x2-x1);return o}
 function texture(title,sub='',w=1024,h=256){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#171d23';g.beginPath();g.roundRect(8,8,w-16,h-16,34);g.fill();g.strokeStyle='#d9bd8b';g.lineWidth=8;g.stroke();g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff5e4';g.font='bold 66px Arial';g.fillText(title,w/2,sub?h*.42:h*.53,w-80);if(sub){g.fillStyle='#d9d2c6';g.font='36px Arial';g.fillText(sub,w/2,h*.76,w-80)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function sign(p,title,sub,x,y,z,w,h){const m=new THREE.MeshBasicMaterial({map:texture(title,sub),transparent:true,side:THREE.DoubleSide});const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);p.add(o);return o}
@@ -167,9 +177,9 @@ function floorTree(){
 function loungeChair(x,z,rot=0){
  const g=new THREE.Group();world.add(g);g.position.set(x,0,z);g.rotation.y=rot;
  const cream=new THREE.MeshStandardMaterial({color:'#e8dfd0',roughness:.9});
- const cushion=new THREE.Mesh(new RoundedBoxGeometry(1.12,.34,.92,4,.12),cream);cushion.position.set(0,.62,0);cushion.castShadow=true;g.add(cushion);
- const back=new THREE.Mesh(new RoundedBoxGeometry(1.12,.92,.22,4,.13),cream);back.position.set(0,1.12,-.34);back.castShadow=true;g.add(back);
- for(const dx of [-.49,.49]){const arm=new THREE.Mesh(new RoundedBoxGeometry(.2,.58,.88,4,.09),cream);arm.position.set(dx,.82,.02);arm.castShadow=true;g.add(arm)}
+ const cushion=new THREE.Mesh(roundedBoxGeometry(1.12,.34,.92,.12),cream);cushion.position.set(0,.62,0);cushion.castShadow=true;g.add(cushion);
+ const back=new THREE.Mesh(roundedBoxGeometry(1.12,.92,.22,.13),cream);back.position.set(0,1.12,-.34);back.castShadow=true;g.add(back);
+ for(const dx of [-.49,.49]){const arm=new THREE.Mesh(roundedBoxGeometry(.2,.58,.88,.09),cream);arm.position.set(dx,.82,.02);arm.castShadow=true;g.add(arm)}
  for(const dx of [-.38,.38])for(const dz of [-.31,.31])box(g,.07,.34,.07,metal,dx,.24,dz,false,false);
 }
 function lobbyFurniture(){
