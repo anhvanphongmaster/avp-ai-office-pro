@@ -1,24 +1,37 @@
-# AVP AI OFFICE PRO
+# AVP Office Campus
 
-AI Workforce Platform — desktop-first control center.
+A new interactive isometric 3D foundation for two connected offices.
 
-## Status
+## Office 01 — Creative Studio
+- Idea and research room
+- Content and scriptwriting room
+- AI video and editing studio
+- Publishing and scheduling room
+- Performance analytics room
+- Creative review and handoff room
 
-Frontend foundation prototype. The current release contains the app shell, dashboard, workforce map, task center, and execution-center placeholders. It does not yet include a production backend, live AI agents, PC2 runner, database, or 3D office.
+## Office 02 — Operations Center
+- Website administration
+- Email center
+- Facebook and TikTok social inbox
+- Zalo center
+- Customer relations
+- Monitoring and reports
+
+## Current implementation
+- Three.js real-time 3D scene, built from 3D geometry rather than a static background image.
+- Isometric-style perspective with orbit, zoom, and reset camera controls.
+- Selectable rooms with contextual detail panels.
+- Office navigation, room labels, furniture, partitions, glass perimeter, signage, plants, and staff figures.
+- GitHub Pages deployment through the retained Actions workflow.
 
 ## Run locally
+Serve this directory with a static HTTP server because the app uses ES modules.
+Command: python -m http.server 8000
+Open: http://localhost:8000
 
-Serve this directory with any static HTTP server and open `index.html` through localhost.
+## Technical scope
+Three.js is loaded from jsDelivr using an import map; no bundler is required for this foundation. This build does not claim that AI agents, databases, email, social integrations, website administration, or PC automation are connected. Room descriptions document the intended responsibilities; future live services should be integrated as separate backend and execution components.
 
 ## Deployment
-
-GitHub Pages hosts the static frontend through the GitHub Actions workflow in `.github/workflows/pages.yml`. Backend orchestration and the PC2 Local Runner must be deployed separately.
-
-## Interface design system
-
-- The product uses a code-inspired monospace typography system across the entire application.
-- Font stack: Cascadia Code, JetBrains Mono, Fira Code, SFMono-Regular, Consolas, Liberation Mono, monospace.
-- New screens, dialogs, tables, controls, status labels, and future 3D control overlays must inherit the shared `--font-code` token. Do not introduce isolated sans-serif typography.
-- Keep the fixed desktop-style app shell: no page-level scrolling or browser zoom-dependent layout. Each new view must fit its assigned panel and manage its own internal content.
-- Dialogs must provide explicit close and cancel controls, support Escape, and close on backdrop click where appropriate. Do not let a form-level `preventDefault()` block cancellation.
-
+Every push to main triggers .github/workflows/pages.yml.
