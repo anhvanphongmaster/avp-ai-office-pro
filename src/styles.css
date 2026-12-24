@@ -1,13 +1,3 @@
-:root{color-scheme:dark;--night:#08131c}
 *{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08131c;overscroll-behavior:none;touch-action:none}
-body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.app{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#08131c}
-.visual-stage{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#08131c}
-#officeCanvas{position:absolute;inset:0;display:block;width:100%;height:100%;outline:0;touch-action:none;cursor:grab}
-#officeCanvas:active{cursor:grabbing}
-.fps-overlay{position:absolute;z-index:5;top:12px;right:15px;padding:4px 7px;border:0;border-radius:4px;background:rgba(7,16,24,.28);color:rgba(235,242,244,.82);font:600 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.58)}
-.scene-error[hidden]{display:none!important}
-.scene-error{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(7,15,23,.94);color:#f2eeee;font:500 13px ui-sans-serif,system-ui;text-align:center}
-@media(max-width:900px) and (orientation:portrait){.visual-stage{display:none}.fps-overlay{top:8px;right:9px;font-size:9px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+body{background:#000}
