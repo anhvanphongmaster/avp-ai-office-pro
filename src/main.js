@@ -123,7 +123,7 @@ for(const x of [-11.55,-5.35,5.35,11.55]){
 for(const side of [-1,1]){const x=side*3.45;box(world,.07,3.15,12.5,M.glass,x,1.7,.05,false,false);for(let z=-6.15;z<=6.15;z+=1.5)box(world,.08,3.2,.08,M.frame,x,1.72,z,false,false)}
 box(world,4.8,4.15,.5,M.wood,0,2.18,-6.65);
 for(let x=-2.25;x<=2.25;x+=.16)box(world,.045,4,.07,M.wood2,x,2.18,-6.35,false,false);
-wallBrand(world,0,2.82,-6.365,3.75,2.1);
+wallBrand(world,0,2.82,-6.25,3.75,2.1);
 box(world,8,.22,1,M.concrete,0,-.12,8,false,true);
 for(let i=0;i<3;i++)box(world,8.6-i*.5,.16,.48,M.stone,0,-.18-i*.11,8.65+i*.43,false,true);
 line(world,-3,7.22,3,7.22,3.96,.08);
