@@ -35,7 +35,7 @@ try {
   throw error;
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1.15 : 1.5));
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = window.innerWidth >= 1000;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -112,7 +112,7 @@ let selectedRoom = null;
 function addBox(parent, x, y, z, width, height, depth, mat, options = {}) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), mat);
   mesh.position.set(x, y, z);
-  mesh.castShadow = options.castShadow === true;
+  mesh.castShadow = options.castShadow !== false && !mat.transparent && renderer.shadowMap.enabled;
   mesh.receiveShadow = options.receiveShadow !== false;
   parent.add(mesh);
   return mesh;
@@ -120,7 +120,7 @@ function addBox(parent, x, y, z, width, height, depth, mat, options = {}) {
 function addCylinder(parent, x, y, z, radiusTop, radiusBottom, height, mat, segments = 20) {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments), mat);
   mesh.position.set(x, y, z);
-  mesh.castShadow = false;
+  mesh.castShadow = renderer.shadowMap.enabled;
   mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
@@ -128,7 +128,7 @@ function addCylinder(parent, x, y, z, radiusTop, radiusBottom, height, mat, segm
 function addSphere(parent, x, y, z, radius, mat, segments = 12) {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, segments, 10), mat);
   mesh.position.set(x, y, z);
-  mesh.castShadow = false;
+  mesh.castShadow = renderer.shadowMap.enabled;
   parent.add(mesh);
   return mesh;
 }
