@@ -48,7 +48,17 @@ function roundedBoxGeometry(w,h,d,r=.1){
  geo.translate(0,0,-d/2);geo.computeVertexNormals();return geo;
 }
 function line(p,x1,z1,x2,z2,y,t=.05){const len=Math.hypot(x2-x1,z2-z1),o=box(p,len,t,.06,M.glow,(x1+x2)/2,y,(z1+z2)/2,false,false);o.rotation.y=-Math.atan2(z2-z1,x2-x1);return o}
-function texture(title,sub='',w=1024,h=256){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#171d23';g.beginPath();g.roundRect(8,8,w-16,h-16,34);g.fill();g.strokeStyle='#d9bd8b';g.lineWidth=8;g.stroke();g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff5e4';g.font='bold 66px Arial';g.fillText(title,w/2,sub?h*.42:h*.53,w-80);if(sub){g.fillStyle='#d9d2c6';g.font='36px Arial';g.fillText(sub,w/2,h*.76,w-80)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function texture(title,sub='',w=1600,h=420){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+ g.fillStyle='#151b22';g.beginPath();g.roundRect(12,12,w-24,h-24,54);g.fill();
+ g.strokeStyle='#d8bd91';g.lineWidth=10;g.stroke();
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff8ec';
+ let size=sub?116:132;g.font='700 '+size+'px Arial';
+ while(g.measureText(title).width>w-150&&size>54){size-=4;g.font='700 '+size+'px Arial'}
+ g.fillText(title,w/2,sub?h*.39:h*.52,w-150);
+ if(sub){g.fillStyle='#e1d7c8';let subSize=66;g.font='500 '+subSize+'px Arial';while(g.measureText(sub).width>w-160&&subSize>36){subSize-=3;g.font='500 '+subSize+'px Arial'}g.fillText(sub,w/2,h*.75,w-160)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t
+}
 function sign(p,title,sub,x,y,z,w,h){const m=new THREE.MeshBasicMaterial({map:texture(title,sub),transparent:true,side:THREE.DoubleSide});const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);p.add(o);return o}
 function pillar(x,z,h=3.2){box(world,.09,h,.09,M.frame,x,h/2,z,false,false)}
 // PHASE 1 — footprint, clipped corners, glass envelope, central spine and main entry.
@@ -79,12 +89,12 @@ for(const x of [-11.55,-5.35,5.35,11.55]){
 for(const side of [-1,1]){const x=side*3.45;box(world,.07,3.15,12.5,M.glass,x,1.7,.05,false,false);for(let z=-6.15;z<=6.15;z+=1.5)box(world,.08,3.2,.08,M.frame,x,1.72,z,false,false)}
 box(world,4.8,4.15,.5,M.wood,0,2.18,-6.65);
 for(let x=-2.25;x<=2.25;x+=.16)box(world,.045,4,.07,M.wood2,x,2.18,-6.35,false,false);
-sign(world,'AVP OFFICE PRO','',0,2.85,-6.05,4.25,1.15);
+sign(world,'AVP OFFICE PRO','SÁNG TẠO • VẬN HÀNH',0,2.85,-6.05,4.65,1.28);
 box(world,8,.22,1,M.concrete,0,-.12,8,false,true);
 for(let i=0;i<3;i++)box(world,8.6-i*.5,.16,.48,M.stone,0,-.18-i*.11,8.65+i*.43,false,true);
 line(world,-3,7.22,3,7.22,3.96,.08);
-sign(world,'VĂN PHÒNG 1','CREATIVE STUDIO',-8.7,4.35,-7.1,7,1.55);
-sign(world,'VĂN PHÒNG 2','OPERATIONS CENTER',8.7,4.35,-7.1,7,1.55);
+sign(world,'VĂN PHÒNG 1','SÁNG TẠO & SẢN XUẤT',-8.7,4.35,-7.1,7.1,1.48);
+sign(world,'VĂN PHÒNG 2','VẬN HÀNH & HỖ TRỢ',8.7,4.35,-7.1,7.1,1.48);
 const planter=new THREE.MeshStandardMaterial({color:'#25332d',roughness:.92});
 for(const x of [-12,-8,-4,4,8,12]){box(world,.9,.42,.9,planter,x,.38,8.2,false,true);const soil=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.12,20),new THREE.MeshStandardMaterial({color:'#382b1f'}));soil.position.set(x,.65,8.2);world.add(soil)}
 
@@ -94,14 +104,15 @@ const deskEdge=new THREE.MeshStandardMaterial({color:'#9b784e',roughness:.62});
 const chairMat=new THREE.MeshStandardMaterial({color:'#171c20',roughness:.7});
 const metal=new THREE.MeshStandardMaterial({color:'#4d5559',metalness:.72,roughness:.34});
 function screenMap(title,index){
- const c=document.createElement('canvas');c.width=512;c.height=320;const g=c.getContext('2d');
- const grad=g.createLinearGradient(0,0,512,320);grad.addColorStop(0,'#152c3a');grad.addColorStop(1,'#07131d');g.fillStyle=grad;g.fillRect(0,0,512,320);
- g.fillStyle='#d9b978';g.fillRect(0,0,512,24);g.fillStyle='#263d4b';g.fillRect(13,42,135,260);g.fillRect(160,42,338,110);g.fillRect(160,164,160,138);g.fillRect(332,164,166,138);
- g.fillStyle='#f6e5c5';g.font='bold 21px Arial';g.fillText(title,22,19);
- for(let n=0;n<6;n++){g.fillStyle=n%2?'#406b78':'#8cb7b8';g.fillRect(25,60+n*34,75+((index+n)%3)*13,12)}
- g.strokeStyle='#79c0c7';g.lineWidth=4;g.beginPath();g.moveTo(175,126);for(let n=0;n<7;n++)g.lineTo(180+n*45,105+Math.sin(n+index)*27);g.stroke();
- for(let n=0;n<4;n++){g.fillStyle=['#d5a45c','#69a9ab','#8294b1','#b6c8b2'][n];g.fillRect(175+n*36,270-(n*29),19,30+n*29)}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+ const c=document.createElement('canvas');c.width=768;c.height=480;const g=c.getContext('2d');
+ const grad=g.createLinearGradient(0,0,768,480);grad.addColorStop(0,'#183342');grad.addColorStop(1,'#07131d');g.fillStyle=grad;g.fillRect(0,0,768,480);
+ g.fillStyle='#d9b978';g.fillRect(0,0,768,54);g.fillStyle='#172c38';g.font='700 27px Arial';g.textBaseline='middle';g.textAlign='left';
+ let fs=27;while(g.measureText(title).width>720&&fs>16){fs-=1;g.font='700 '+fs+'px Arial'}g.fillStyle='#172c38';g.fillText(title,22,27);
+ g.fillStyle='#263d4b';g.fillRect(18,74,185,385);g.fillRect(220,74,530,170);g.fillRect(220,260,250,199);g.fillRect(488,260,262,199);
+ for(let n=0;n<7;n++){g.fillStyle=n%2?'#406b78':'#8cb7b8';g.fillRect(35,98+n*48,90+((index+n)%3)*22,17)}
+ g.strokeStyle='#79c0c7';g.lineWidth=6;g.beginPath();g.moveTo(245,220);for(let n=0;n<8;n++)g.lineTo(260+n*62,175+Math.sin(n+index)*48);g.stroke();
+ for(let n=0;n<5;n++){g.fillStyle=['#d5a45c','#69a9ab','#8294b1','#b6c8b2','#9e7caa'][n];g.fillRect(242+n*43,430-(n*33),24,38+n*33)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
 }
 function monitor(x,z,title,index){
  box(world,.94,.67,.105,M.dark,x,1.34,z,false,false);
@@ -143,12 +154,12 @@ function workstation(zone){
  zone.group=tag;
 }
 const zones=[
- {side:-1,row:-1,label:'Ý TƯỞNG',screenTitle:'IDEA STUDIO',screens:[-2.55,-1.7,1.7,2.55]},
- {side:-1,row:0,label:'NỘI DUNG',screenTitle:'CONTENT DESK',screens:[-1.65,1.65]},
- {side:-1,row:1,label:'SẢN XUẤT VIDEO',screenTitle:'VIDEO EDIT',screens:[-2.8,-1.4,0,1.4,2.8]},
- {side:1,row:-1,label:'QUẢN TRỊ WEBSITE',screenTitle:'WEB ADMIN',screens:[-2.8,-1.4,0,1.4,2.8]},
- {side:1,row:0,label:'KÊNH LIÊN HỆ',screenTitle:'CHANNELS',screens:[]},
- {side:1,row:1,label:'CHĂM SÓC KHÁCH HÀNG',screenTitle:'CUSTOMER CARE',screens:[-2.45,-1.25,1.25,2.45]}
+ {side:-1,row:-1,label:'Ý TƯỞNG & KẾ HOẠCH',screenTitle:'NGHIÊN CỨU • LẬP KẾ HOẠCH',screens:[-2.55,-1.7,1.7,2.55]},
+ {side:-1,row:0,label:'NỘI DUNG',screenTitle:'BIÊN TẬP • KỊCH BẢN • TÀI LIỆU',screens:[-1.65,1.65]},
+ {side:-1,row:1,label:'SẢN XUẤT VIDEO',screenTitle:'QUAY • DỰNG • HẬU KỲ',screens:[-2.8,-1.4,0,1.4,2.8]},
+ {side:1,row:-1,label:'QUẢN TRỊ WEBSITE',screenTitle:'PHÁT TRIỂN • CẬP NHẬT • BẢO TRÌ',screens:[-2.8,-1.4,0,1.4,2.8]},
+ {side:1,row:0,label:'KÊNH LIÊN HỆ',screenTitle:'GMAIL • ZALO • FACEBOOK • TIKTOK',screens:[]},
+ {side:1,row:1,label:'CHĂM SÓC KHÁCH HÀNG',screenTitle:'TIẾP NHẬN • TƯ VẤN • HỖ TRỢ',screens:[-2.45,-1.25,1.25,2.45]}
 ];
 zones.forEach(workstation);
 // The contact hub uses four service tiles instead of desktop monitors, as in the reference.
