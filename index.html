@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/styles.css?v=20261225-fix-makeperson-1">
+  <link rel="stylesheet" href="./src/styles.css?v=20261225-fullscreen-step2-1">
 </head>
 <body>
   <div class="orientation-screen" role="status" aria-live="polite">
@@ -28,28 +28,13 @@
   </div>
 
   <main class="app">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="AVP Office Pro">
-        <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 54 48"><path d="M4 42 24 5h8l18 37H38L28 20 18 42Z" fill="currentColor"/><path d="M22 33h14l4 8H18Z" fill="#d8ad6a"/></svg></span>
-        <span class="brand-name"><strong>AVP OFFICE PRO</strong><small>AI WORKSPACE</small></span>
-      </a>
-
-      <nav class="main-nav" aria-label="Điều hướng chính">
-        <button class="nav-item active" data-view="home" type="button"><span class="nav-icon">⌂</span><b>Trang chủ</b></button>
-        <button class="nav-item" data-view="office1" type="button"><span class="nav-icon">▥</span><b>Văn phòng 1</b></button>
-        <button class="nav-item" data-view="office2" type="button"><span class="nav-icon">▤</span><b>Văn phòng 2</b></button>
-        <button class="nav-item" data-view="tasks" type="button"><span class="nav-icon">▣</span><b>Công việc</b></button>
-        <button class="nav-item" data-view="reports" type="button"><span class="nav-icon">▥</span><b>Báo cáo</b></button>
-      </nav>
-
-      <div class="top-actions">
-        <button class="utility-button notification" type="button" aria-label="Thông báo"><span>♧</span><i></i></button>
-        <button class="profile-button" type="button" aria-label="Tài khoản"><span>AVP</span><b>⌄</b></button>
-      </div>
-    </header>
 
     <section class="visual-stage" id="visualStage" aria-label="Mô hình văn phòng AVP 3D">
       <canvas id="officeCanvas" aria-label="Mô hình 3D văn phòng có thể xoay và chọn từng khu vực"></canvas>
+      <button class="brand-overlay" id="brandHome" type="button" aria-label="Đưa camera về toàn cảnh AVP Office Pro" title="Toàn cảnh AVP Office Pro">
+        <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 54 48"><path d="M4 42 24 5h8l18 37H38L28 20 18 42Z" fill="currentColor"/><path d="M22 33h14l4 8H18Z" fill="#d8ad6a"/></svg></span>
+        <span class="brand-name"><strong>AVP OFFICE PRO</strong><small>AI WORKSPACE</small></span>
+      </button>
       <div class="stage-glass-top"></div>
       <div class="scene-loading" id="sceneLoading">
         <span class="loading-emblem">A</span>
@@ -69,6 +54,9 @@
       <div class="bottom-dock">
         <div class="view-controls">
           <button class="dock-button active" id="overviewButton" type="button"><span class="dock-icon">▦</span><b>Toàn cảnh</b></button>
+          <button class="dock-button office-dock" id="office1Button" type="button"><span class="dock-icon">▥</span><b>Văn phòng 1</b></button>
+          <button class="dock-button office-dock" id="office2Button" type="button"><span class="dock-icon">▤</span><b>Văn phòng 2</b></button>
+          <span class="dock-divider"></span>
           <button class="dock-button" id="moveButton" type="button"><span class="dock-icon">⌖</span><b>Di chuyển</b></button>
           <span class="dock-divider"></span>
           <button class="dock-button compact" id="zoomInButton" type="button" aria-label="Zoom vào"><span class="dock-icon">⊕</span><b>Zoom +</b></button>
@@ -92,6 +80,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
-  <script type="module" src="./src/main.js?v=20261225-fix-makeperson-1"></script>
+  <script type="module" src="./src/main.js?v=20261225-fullscreen-step2-1"></script>
 </body>
 </html>
