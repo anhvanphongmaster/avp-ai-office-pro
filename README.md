@@ -31,7 +31,7 @@ Command: python -m http.server 8000
 Open: http://localhost:8000
 
 ## Technical scope
-Three.js is loaded from jsDelivr using an import map; no bundler is required for this foundation. This build does not claim that AI agents, databases, email, social integrations, website administration, or PC automation are connected. Room descriptions document the intended responsibilities; future live services should be integrated as separate backend and execution components.
+Three.js r170 and OrbitControls are bundled locally under `src/vendor`, so rendering does not depend on a third-party JavaScript CDN at runtime. No bundler is required. This build does not claim that AI agents, databases, email, social integrations, website administration, or PC automation are connected. Room descriptions document the intended responsibilities; future live services should be integrated as separate backend and execution components.
 
 ## Deployment
 Every push to main triggers .github/workflows/pages.yml.
