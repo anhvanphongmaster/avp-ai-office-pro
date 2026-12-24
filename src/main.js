@@ -108,9 +108,13 @@ function monitor(x,z,title,index){
  box(world,.09,.22,.11,metal,x,1.0,z,false,false);box(world,.42,.055,.28,metal,x,.88,z+.01,false,false);
 }
 function chair(x,z){
- box(world,.78,.16,.72,chairMat,x,.72,z);
- box(world,.78,.82,.16,chairMat,x,1.15,z+.28);
+ const chairSeat=new THREE.Mesh(roundedBoxGeometry(.78,.16,.72,.07),chairMat);chairSeat.position.set(x,.72,z);chairSeat.castShadow=true;world.add(chairSeat);
+ const chairBack=new THREE.Mesh(roundedBoxGeometry(.78,.82,.16,.08),chairMat);chairBack.position.set(x,1.15,z+.28);chairBack.castShadow=true;world.add(chairBack);
  box(world,.12,.48,.14,metal,x,.39,z);
+ for(const dx of [-.43,.43]){
+  const arm=new THREE.Mesh(roundedBoxGeometry(.12,.09,.55,.035),chairMat);arm.position.set(x+dx,.99,z+.08);world.add(arm);
+  box(world,.045,.22,.045,metal,x+dx, .83,z+.08,false,false);
+ }
  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.1,14),metal);hub.position.set(x,.24,z);world.add(hub);
  for(let a=0;a<5;a++){const angle=a*Math.PI*2/5,dx=Math.cos(angle)*.39,dz=Math.sin(angle)*.39;const leg=box(world,.42,.055,.065,metal,x+dx/2,.2,z+dz/2);leg.rotation.y=-angle;const wheel=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),chairMat);wheel.position.set(x+dx,.12,z+dz);world.add(wheel)}
 }
@@ -118,7 +122,15 @@ function workstation(zone){
  const x=zone.side*8.65,z=zone.row*4.35;
  box(world,7.25,.14,1.28,deskTop,x,.91,z);
  box(world,7.3,.07,1.32,deskEdge,x,.82,z);
- for(const dx of [-3.18,3.18])for(const dz of [-.45,.45])box(world,.12,.78,.12,metal,x+dx,.42,z+dz,false,true);
+ for(const dx of [-3.18,3.18])box(world,.12,.78,.12,metal,x+dx,.42,z,false,true);
+ // Two integrated drawer pedestals under the desk, with shallow drawer fronts and brass pulls.
+ for(const dx of [-2.88,2.88]){
+  box(world,.68,.66,.82,deskEdge,x+dx,.43,z-.02,false,true);
+  for(const y of [.28,.48,.68]){
+   box(world,.58,.15,.025,deskTop,x+dx,y,z+.405,false,false);
+   box(world,.12,.025,.035,gold,x+dx,y,z+.43,false,false);
+  }
+ }
  zone.screens.forEach((offset,i)=>monitor(x+offset,z-.35,zone.screenTitle,i+zone.row*3+(zone.side>0?8:0)));
  // Keyboard / mouse details at each active work position.
  for(const dx of [-1.8,1.8]){
