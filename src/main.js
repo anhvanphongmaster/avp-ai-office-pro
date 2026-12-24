@@ -48,12 +48,16 @@ scene.background = new THREE.Color("#07131b");
 scene.fog = new THREE.FogExp2("#07131b", 0.0092);
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 220);
 camera.position.set(3.5, 29.5, 45.5);
-const deviceCores = navigator.hardwareConcurrency || 4;
-const deviceMemory = navigator.deviceMemory || 4;
+// Safari does not always expose deviceMemory. Unknown memory is not classified
+// as a low-end device; the live frame-time controller still protects weak GPUs.
+const deviceCores = navigator.hardwareConcurrency || 6;
+const deviceMemory = navigator.deviceMemory || 8;
+const lowPowerDevice = deviceCores <= 4 && deviceMemory <= 4;
+const midPowerDevice = deviceCores <= 4 || deviceMemory <= 4;
 try {
   renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: deviceCores > 4 && deviceMemory > 4 && window.innerWidth >= 1100,
+    antialias: !lowPowerDevice,
     alpha: false,
     powerPreference: "high-performance",
     stencil: false
@@ -64,7 +68,7 @@ try {
 }
 const maxQualityPixelRatio = Math.min(
   window.devicePixelRatio || 1,
-  (window.innerWidth < 1100 || deviceCores <= 4 || deviceMemory <= 4) ? 1.0 : 1.3
+  lowPowerDevice ? 1.0 : midPowerDevice ? 1.35 : 1.65
 );
 let currentPixelRatio = maxQualityPixelRatio;
 renderer.setPixelRatio(currentPixelRatio);
@@ -255,7 +259,7 @@ function canvasTexture(draw, width = 1024, height = 256) {
   draw(ctx, width, height);
   const texture = new THREE.CanvasTexture(surface);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
   return texture;
 }
 function plaqueTexture(title, subtitle, accent, type = "room") {
@@ -980,17 +984,8 @@ function makeStreetLights() {
   }
 }
 function makeTreeLine() {
-  for (let i = 0; i < 13; i++) {
-    const x = -21 + i * 3.5;
-    if (Math.abs(x) < 3.6) continue;
-    tree(world, x, -15.1 - (i % 2) * .65, .72 + (i % 3) * .08, i * .7);
-  }
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 6; i++) {
-      const z = -10 + i * 4.4;
-      tree(world, side * 21.2, z, .7 + (i % 2) * .1, i * 1.3 + side);
-    }
-  }
+  // Removed tall perimeter trees that intruded into the office sight lines.
+  // The central round-planter tree and all indoor potted plants remain.
 }
 const shrubSpecs = [];
 function makePlanters() {
