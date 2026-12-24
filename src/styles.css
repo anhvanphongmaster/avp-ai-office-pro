@@ -16,30 +16,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a121b;col
 body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button,a{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
-.app{width:100%;height:100dvh;min-height:0;display:grid;grid-template-rows:76px minmax(0,1fr);overflow:hidden;background:var(--night)}
-.topbar{
-  position:relative;z-index:10;display:grid;grid-template-columns:300px minmax(0,1fr) 126px;align-items:center;
-  height:76px;padding:0 34px;background:linear-gradient(180deg,#111b29 0%,#0e1824 100%);
-  border-bottom:1px solid rgba(187,205,218,.17);box-shadow:0 5px 24px rgba(0,0,0,.24)
-}
-.brand{display:flex;align-items:center;gap:12px;width:max-content;color:#f0f2f3;text-decoration:none}
-.brand-logo{display:grid;place-items:center;width:44px;height:44px;color:#e8c48d;filter:drop-shadow(0 0 9px rgba(216,172,108,.17))}
-.brand-logo svg{width:44px;height:40px}
-.brand-name strong{display:block;color:#f1f2f2;font:800 16px/1.1 var(--display);letter-spacing:.025em}
-.brand-name small{display:block;margin-top:5px;color:#91a2ad;font-size:9px;font-weight:700;letter-spacing:.18em}
-.main-nav{justify-self:center;display:flex;align-items:center;gap:8px;min-width:0;height:100%}
-.nav-item{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;height:47px;padding:0 17px;border:1px solid transparent;border-radius:9px;background:transparent;color:#c5ced4;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
-.nav-item:hover{background:rgba(255,255,255,.045);color:#fff}
-.nav-item.active{border-color:rgba(211,166,103,.63);background:linear-gradient(180deg,rgba(180,130,70,.25),rgba(180,130,70,.09));color:#f7dfb8;box-shadow:inset 0 0 18px rgba(223,180,115,.08),0 0 16px rgba(205,157,91,.08)}
-.nav-icon{display:grid;place-items:center;width:18px;height:18px;color:#d2b17f;font-size:19px;line-height:1}
-.top-actions{justify-self:end;display:flex;align-items:center;gap:18px}
-.utility-button{position:relative;display:grid;place-items:center;width:34px;height:36px;border:0;background:transparent;color:#dce3e7;cursor:pointer}
-.utility-button span{font-size:24px;transform:rotate(180deg)}
-.utility-button i{position:absolute;top:5px;right:5px;width:7px;height:7px;border:1px solid #111d29;border-radius:50%;background:#e45154}
-.profile-button{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#cbd4d9;cursor:pointer}
-.profile-button span{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:linear-gradient(145deg,#728195,#465466);color:#fff;font:700 10px var(--display)}
-.profile-button b{color:#9aa9b4;font-size:13px;font-weight:500}
-.visual-stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#263b43 0%,#14232e 44%,#0a121b 100%)}
+.app{position:relative;width:100%;height:100dvh;min-height:0;display:block;overflow:hidden;background:var(--night)}
+.visual-stage{position:absolute;inset:0;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#263b43 0%,#14232e 44%,#0a121b 100%)}
 #officeCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none;cursor:grab}
 #officeCanvas:active{cursor:grabbing}
 .stage-glass-top{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,12,20,.18),transparent 18%,transparent 78%,rgba(5,12,20,.22))}
@@ -64,7 +42,7 @@ button,a{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible{
 .dock-separator{width:1px;height:26px;margin:0 3px;background:rgba(185,202,212,.2)}
 #localClock{color:#f1f3f2;font:700 14px var(--display);font-variant-numeric:tabular-nums}
 .date-label{color:#9daab3;font-size:8px;white-space:nowrap}
-.stage-help{position:absolute;right:31px;top:24px;z-index:2;display:flex;align-items:center;gap:10px;color:rgba(224,232,234,.53);font-size:7px;font-weight:700;letter-spacing:.13em;pointer-events:none}
+.stage-help{position:absolute;right:31px;top:28px;z-index:2;display:flex;align-items:center;gap:10px;color:rgba(224,232,234,.53);font-size:7px;font-weight:700;letter-spacing:.13em;pointer-events:none}
 .stage-help i{width:3px;height:3px;border-radius:50%;background:#c99c62;opacity:.7}
 .scene-loading,.scene-error{position:absolute;z-index:9;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at 50% 42%,#203440,#0c1722 68%);color:#ecf0ee;transition:opacity .35s}
 .scene-loading.done{opacity:0;pointer-events:none}
@@ -86,7 +64,16 @@ button,a{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible{
 @media(orientation:landscape) and (max-height:620px){
  .app{grid-template-rows:54px minmax(0,1fr)}
  .topbar{height:54px;grid-template-columns:180px minmax(0,1fr) 90px;padding:0 12px}
- .brand{gap:7px}.brand-logo,.brand-logo svg{width:33px;height:31px}.brand-name strong{font-size:10px}.brand-name small{font-size:6px;margin-top:2px}
+ .brand-overlay{
+  position:absolute;z-index:6;top:22px;left:28px;display:flex;align-items:center;gap:12px;
+  padding:0;border:0;background:transparent;color:#f0f2f3;text-align:left;cursor:pointer;
+  filter:drop-shadow(0 3px 12px rgba(0,0,0,.34));transition:opacity .18s,transform .18s
+}
+.brand-overlay:hover{opacity:.92;transform:translateY(-1px)}
+.brand-logo{display:grid;place-items:center;width:48px;height:48px;color:#e8c48d;filter:drop-shadow(0 0 10px rgba(216,172,108,.22))}
+.brand-logo svg{width:48px;height:44px}
+.brand-name strong{display:block;color:#f1f2f2;font:800 16px/1.1 var(--display);letter-spacing:.025em}
+.brand-name small{display:block;margin-top:5px;color:#c0cbd0;font-size:8px;font-weight:700;letter-spacing:.2em}
  .main-nav{gap:2px}.nav-item{height:35px;padding:0 8px;gap:5px;font-size:8px}.nav-icon{font-size:14px;width:14px;height:14px}
  .top-actions{gap:8px}.utility-button{width:25px;height:28px}.utility-button span{font-size:19px}.profile-button span{width:28px;height:28px;font-size:8px}
  .selection-pill{top:9px;padding:5px 9px;font-size:6px}
