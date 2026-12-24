@@ -19,7 +19,7 @@ const M={
  wall:new THREE.MeshStandardMaterial({color:'#756858',roughness:.82}),wood:new THREE.MeshStandardMaterial({color:'#4b2c1d',roughness:.72}),
  wood2:new THREE.MeshStandardMaterial({color:'#96704b',roughness:.62}),glass:new THREE.MeshPhysicalMaterial({color:'#d3e1df',roughness:.1,metalness:.025,transparent:true,opacity:.13,side:THREE.DoubleSide}),
  frame:new THREE.MeshStandardMaterial({color:'#232b30',metalness:.55,roughness:.42}),glow:new THREE.MeshStandardMaterial({color:'#ffca74',emissive:'#ff9d35',emissiveIntensity:2.4}),
- dark:new THREE.MeshStandardMaterial({color:'#11191f',roughness:.55}),stone:new THREE.MeshStandardMaterial({color:'#dfd5c2',roughness:.88}),M.gold:new THREE.MeshStandardMaterial({color:'#efc477',metalness:.62,roughness:.26,emissive:'#6c4114',emissiveIntensity:.6})
+ dark:new THREE.MeshStandardMaterial({color:'#11191f',roughness:.55}),stone:new THREE.MeshStandardMaterial({color:'#dfd5c2',roughness:.88}),gold:new THREE.MeshStandardMaterial({color:'#efc477',metalness:.62,roughness:.26,emissive:'#6c4114',emissiveIntensity:.6})
 };
 // Procedural architectural surface maps: warm honed stone and vertical timber grain.
 function makeSurface(base,vein,repeatX,repeatY,grain=false){
