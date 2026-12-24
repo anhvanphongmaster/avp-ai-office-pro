@@ -32,8 +32,11 @@ jobs:
           test -s src/vendor/three.module.js
           grep -q 'orientation:portrait' src/styles.css
           grep -q 'officeCanvas' index.html
-          grep -q 'VĂN PHÒNG 1' src/main.js
-          grep -q 'VĂN PHÒNG 2' src/main.js
+          grep -q 'fpsStatus' index.html
+          ! grep -q 'brand-overlay' index.html
+          ! grep -q 'bottom-dock' index.html
+          grep -q 'id:"idea"' src/main.js
+          grep -q 'id:"website"' src/main.js
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

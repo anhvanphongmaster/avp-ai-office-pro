@@ -3,83 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#0d1722">
-  <meta name="description" content="AVP OFFICE PRO — không gian văn phòng 3D gồm Creative Studio và Operations Center.">
-  <title>AVP OFFICE PRO · AI WORKSPACE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/styles.css?v=20261225-sharpness-tree-cleanup-1">
+  <meta name="theme-color" content="#08131c">
+  <meta name="description" content="Full-screen 3D office building.">
+  <title>Office</title>
+  <link rel="stylesheet" href="./src/styles.css?v=20261225-step2-canvas-1">
 </head>
 <body>
-  <div class="orientation-screen" role="status" aria-live="polite">
-    <div class="orientation-art" aria-hidden="true">
-      <svg viewBox="0 0 120 100" width="104" height="88" fill="none">
-        <rect x="39" y="13" width="42" height="72" rx="8" stroke="currentColor" stroke-width="4"/>
-        <path d="M51 21h18M53 77h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-        <path d="M9 48a47 47 0 0 1 84-28M111 52a47 47 0 0 1-84 28" stroke="#e0b875" stroke-width="4" stroke-linecap="round"/>
-        <path d="m81 14 13 7-1-15M39 86l-13-7 1 15" stroke="#e0b875" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
-    <span class="orientation-kicker">AVP OFFICE PRO · AI WORKSPACE</span>
-    <h1>Xoay ngang thiết bị</h1>
-    <p>Không gian văn phòng được thiết kế cho desktop. Xoay điện thoại sang ngang để quan sát toàn bộ mô hình 3D.</p>
-    <span class="orientation-note">LANDSCAPE DISPLAY REQUIRED</span>
-  </div>
-
   <main class="app">
-
-    <section class="visual-stage" id="visualStage" aria-label="Mô hình văn phòng AVP 3D">
-      <canvas id="officeCanvas" aria-label="Mô hình 3D văn phòng có thể xoay và chọn từng khu vực"></canvas>
-      <button class="brand-overlay" id="brandHome" type="button" aria-label="Đưa camera về toàn cảnh AVP Office Pro" title="Toàn cảnh AVP Office Pro">
-        <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 54 48"><path d="M4 42 24 5h8l18 37H38L28 20 18 42Z" fill="currentColor"/><path d="M22 33h14l4 8H18Z" fill="#d8ad6a"/></svg></span>
-        <span class="brand-name"><strong>AVP OFFICE PRO</strong><small>AI WORKSPACE</small></span>
-      </button>
-      <div class="stage-glass-top"></div>
-      <div class="scene-loading" id="sceneLoading">
-        <span class="loading-emblem">A</span>
-        <b>ĐANG KHỞI TẠO AVP OFFICE</b>
-        <small>BUILDING THE WORKSPACE</small>
-      </div>
+    <section class="visual-stage" id="visualStage" aria-label="3D office building">
+      <canvas id="officeCanvas" aria-label="Interactive 3D office building"></canvas>
+      <div class="fps-overlay" aria-live="off"><span id="fpsStatus">FPS --</span></div>
       <div class="scene-error" id="sceneError" hidden>
-        <b>Không thể khởi tạo mô hình 3D</b>
-        <span id="sceneErrorMessage">Kiểm tra khả năng hỗ trợ WebGL và tải lại trang.</span>
-        <button id="retryScene" type="button">Thử lại</button>
+        <span id="sceneErrorMessage"></span>
+        <button id="retryScene" type="button" aria-label="Retry">↻</button>
       </div>
-
-      <div class="selection-pill" id="selectionPill" aria-live="polite">
-        <span class="selection-dot"></span><span id="selectionText">TOÀN CẢNH · AVP OFFICE PRO</span>
-      </div>
-
-      <div class="bottom-dock">
-        <div class="view-controls">
-          <button class="dock-button active" id="overviewButton" type="button"><span class="dock-icon">▦</span><b>Toàn cảnh</b></button>
-          <button class="dock-button office-dock" id="office1Button" type="button"><span class="dock-icon">▥</span><b>Văn phòng 1</b></button>
-          <button class="dock-button office-dock" id="office2Button" type="button"><span class="dock-icon">▤</span><b>Văn phòng 2</b></button>
-          <span class="dock-divider"></span>
-          <button class="dock-button" id="moveButton" type="button"><span class="dock-icon">⌖</span><b>Di chuyển</b></button>
-          <span class="dock-divider"></span>
-          <button class="dock-button compact" id="zoomInButton" type="button" aria-label="Zoom vào"><span class="dock-icon">⊕</span><b>Zoom +</b></button>
-          <button class="dock-button compact" id="zoomOutButton" type="button" aria-label="Zoom ra"><span class="dock-icon">⊖</span><b>Zoom −</b></button>
-          <span class="dock-divider"></span>
-          <button class="dock-button" id="rotateButton" type="button"><span class="dock-icon">⟳</span><b>Xoay</b></button>
-        </div>
-
-        <div class="system-dock">
-          <span class="status-led"></span>
-          <span class="system-label" id="fpsStatus">FPS AUTO</span>
-          <span class="signal-bars"><i></i><i></i><i></i><i></i></span>
-          <span class="dock-separator"></span>
-          <time id="localClock">--:--</time>
-          <span class="date-label" id="localDate">--/--/----</span>
-        </div>
-      </div>
-
-      <div class="stage-help"><span>KÉO ĐỂ XOAY</span><i></i><span>CUỘN ĐỂ ZOOM</span><i></i><span>CHỌN PHÒNG ĐỂ XEM CHI TIẾT</span></div>
     </section>
-
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
-  <script type="module" src="./src/main.js?v=20261225-sharpness-tree-cleanup-1"></script>
+  <script type="module" src="./src/main.js?v=20261225-step2-canvas-1"></script>
 </body>
 </html>

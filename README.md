@@ -1,63 +1,41 @@
-# AVP OFFICE PRO — AI WORKSPACE
+# AVP OFFICE PRO — Full-screen 3D Office
 
-A desktop-first, interactive Three.js canvas recreating the supplied architectural reference: a night-lit, glass-fronted office campus with two wings and a central branded lobby.
+This repository contains a desktop-first Three.js architectural workspace. The visible page is intentionally minimal: the office canvas fills the viewport and the only HUD element is a small FPS indicator in the top-right corner.
 
-## Visual structure
+## Architectural reference
+- [Measured architectural blueprint](./docs/architecture/reference-layout-v1.md)
+- [Visual master floor plan](./docs/architecture/reference-layout-v1.svg)
 
-### Shared building
-- Single-storey architectural cutaway with a front-facing elevated camera.
-- Central lobby with a vertical walnut feature wall, illuminated AVP brand panel, reception counter, lounge seating and circular tree planter.
-- Full-width glass entrance, framed facade, entrance canopy, illuminated steps and perimeter planting.
-- Rear and side glazing, mullions, structural columns, internal glazed partitions and door openings.
+## Current building structure
+- One chamfered, single-storey office building with a front-biased elevated/isometric camera.
+- Left wing — Creative Studio: idea planning, content/publishing, video production.
+- Central lobby: walnut slat feature wall, lounge seating and a circular illuminated planter.
+- Right wing — Operations Center: website administration, omnichannel contact, customer care.
+- Six primary room zones arranged as three front-to-back bays on each wing.
+- Chamfered foundation, angled front returns, glass facade, mullions, front entrance, canopy, steps and warm architectural lighting.
 
-### Office 01 — Creative Studio
-1. Idea, research and planning room.
-2. Content and scriptwriting room.
-3. Video studio with green-screen wall, camera tripod, softboxes and editing desk.
-4. Publishing room with a content calendar and channel preview screens.
+## User interface
+- Full-screen 3D canvas.
+- Only visible HUD: live FPS value in the top-right.
+- No site logo, navigation bar, room-title overlays, camera toolbar, zoom instructions, clock, menus or options.
+- Orbit and zoom are performed directly on the 3D canvas; page-level zoom remains blocked.
 
-### Office 02 — Operations Center
-1. Website administration with dual workstations and server rack.
-2. Email and inbox management with priority and reply-draft screens.
-3. Omnichannel contact area for Gmail, Zalo, Facebook and TikTok.
-4. Customer relations and CRM support.
-
-## Architectural reference blueprint
-
-Step 1 reference analysis and layout lock:
-- [Measured layout and architectural specification](./docs/architecture/reference-layout-v1.md)
-- [Visual master plan diagram](./docs/architecture/reference-layout-v1.svg)
-
-The blueprint locks the reference proportions, shared 3D coordinates, six visible work zones, central lobby axis, facade, glazing, doors, lighting, furniture and signage before Step 2 changes the scene geometry.
-
-## 3D construction
-
-- Real-time Three.js scene built from geometry, CanvasTexture display panels and procedural landscaping.
-- Locally bundled Three.js r170 and OrbitControls; no runtime dependency on a third-party JavaScript CDN.
-- PBR materials for glazing, metal, stone, timber, furniture and plants.
-- Warm emissive architectural light strips, screen surfaces and office signage.
-- Room selection through raycasting; selecting a room moves the camera to it.
-- Navigation between overview, Office 01 and Office 02.
-- Camera orbit, optional pan mode, camera zoom buttons and auto-rotate toggle.
-
-## Device behavior
-
-- Desktop is the target device.
-- On a portrait phone, the application is replaced with a rotate-to-landscape instruction.
-- Page zoom is locked; camera zoom is available only within the 3D canvas and through the camera controls.
+## Rendering and performance
+- Local Three.js r170 bundle and local OrbitControls module.
+- Instanced foliage and reusable primitive geometry.
+- Adaptive render resolution and quality based on measured frame time.
+- Demand-driven rendering: idle scene rendering pauses until the camera or scene changes.
+- Dynamic shadow maps remain disabled to avoid excessive GPU cost.
 
 ## Run locally
-
-Serve the repository with a static HTTP server:
+Serve the repository with any static HTTP server, for example:
 
     python -m http.server 8000
 
 Open http://localhost:8000.
 
 ## Scope boundary
-
-This revision reconstructs the office architecture and visual navigation. It does not claim that AI agents, website administration, email, Zalo, Facebook, TikTok or PC automation are connected to live services. Those integrations are separate implementation stages.
+This repository revision reconstructs the office architecture and visual navigation. It does not claim live integrations with AI agents, websites, email, Zalo, Facebook, TikTok or desktop automation.
 
 ## Deployment
-
-GitHub Actions validates the module syntax and required local assets before deploying the static application to GitHub Pages.
+GitHub Actions checks the JavaScript module syntax, bundled libraries, core room definitions, full-screen canvas and FPS HUD before deploying to GitHub Pages.
