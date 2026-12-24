@@ -22,6 +22,14 @@ A desktop-first, interactive Three.js canvas recreating the supplied architectur
 3. Omnichannel contact area for Gmail, Zalo, Facebook and TikTok.
 4. Customer relations and CRM support.
 
+## Architectural reference blueprint
+
+Step 1 reference analysis and layout lock:
+- [Measured layout and architectural specification](./docs/architecture/reference-layout-v1.md)
+- [Visual master plan diagram](./docs/architecture/reference-layout-v1.svg)
+
+The blueprint locks the reference proportions, shared 3D coordinates, six visible work zones, central lobby axis, facade, glazing, doors, lighting, furniture and signage before Step 2 changes the scene geometry.
+
 ## 3D construction
 
 - Real-time Three.js scene built from geometry, CanvasTexture display panels and procedural landscaping.
