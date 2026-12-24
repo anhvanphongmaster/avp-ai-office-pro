@@ -7,7 +7,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#162019');scene.fog=new THREE.Fog('#162019',72,140);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,180);
-const target=new THREE.Vector3(0,1.1,0);let theta=.08,phi=1.03,radius=30;
+const target=new THREE.Vector3(0,1.1,0);let theta=.035,phi=1.05,radius=27.5;
 function placeCamera(){camera.position.set(radius*Math.sin(theta)*Math.sin(phi),target.y+radius*Math.cos(phi),radius*Math.cos(theta)*Math.sin(phi));camera.lookAt(target)}placeCamera();
 scene.add(new THREE.HemisphereLight('#fff0d6','#35434b',1.25));
 const sun=new THREE.DirectionalLight('#ffe0ac',2.25);sun.position.set(-15,28,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
@@ -51,7 +51,7 @@ function texture(title,sub='',w=1024,h=256){const c=document.createElement('canv
 function sign(p,title,sub,x,y,z,w,h){const m=new THREE.MeshBasicMaterial({map:texture(title,sub),transparent:true,side:THREE.DoubleSide});const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);p.add(o);return o}
 function pillar(x,z,h=3.2){box(world,.09,h,.09,M.frame,x,h/2,z,false,false)}
 // PHASE 1 — footprint, clipped corners, glass envelope, central spine and main entry.
-box(world,100,.25,100,new THREE.MeshStandardMaterial({color:'#17221f',roughness:1}),0,-.3,0,false,true);
+box(world,100,.25,100,new THREE.MeshStandardMaterial({color:'#202a22',roughness:1}),0,-.3,0,false,true);
 box(world,28,.36,15,M.floor,0,0,0,false,true);
 const grout=new THREE.MeshStandardMaterial({color:'#999184',roughness:1});
 for(let x=-13.5;x<=13.5;x+=1.4)box(world,.012,.008,14.7,grout,x,.184,0,false,false);
@@ -207,8 +207,25 @@ function lobbyFurniture(){
 lobbyFurniture();
 // Indoor plants soften the glass partitions and office corners without blocking workstations.
 [[-12.3,-5.3],[-4.4,-5.3],[-12.5,-1.9],[-4.4,1.8],[-12.5,5.8],[-4.5,5.9],[12.3,-5.3],[4.4,-5.3],[12.5,-1.9],[4.4,1.8],[12.5,5.8],[4.5,5.9]].forEach((p,i)=>potPlant(p[0],p[1],i%3===0?1.12:.88));
+// Front approach paving and narrow gravel aprons; keep the double-door axis unobstructed.
+const pathStone=new THREE.MeshStandardMaterial({color:'#aaa397',roughness:.82});
+for(let i=0;i<3;i++)box(world,5.4,.08,1.05,pathStone,0,-.105,10.25+i*1.12,false,true);
+const pebbleMat=[new THREE.MeshStandardMaterial({color:'#b8b0a2',roughness:1}),new THREE.MeshStandardMaterial({color:'#8d887e',roughness:1}),new THREE.MeshStandardMaterial({color:'#d2c9b8',roughness:1})];
+for(const side of [-1,1]){
+ for(let i=0;i<74;i++){
+  const x=side*(13.15+(i%5)*.11),z=-6.9+(i/74)*13.8;
+  const pebble=new THREE.Mesh(new THREE.SphereGeometry(.035+(i%3)*.012,6,5),pebbleMat[i%3]);
+  pebble.scale.set(1.5,.34,.8);pebble.position.set(x,-.08,z);world.add(pebble);
+ }
+}
+for(let i=0;i<62;i++){
+ const x=-13.2+(i/61)*26.4,z=8.05+(i%3)*.09;
+ const pebble=new THREE.Mesh(new THREE.SphereGeometry(.035+(i%4)*.012,6,5),pebbleMat[i%3]);
+ pebble.scale.set(1.4,.32,.85);pebble.position.set(x,-.08,z);world.add(pebble);
+}
+
 // Exterior front planting beds and low bollard lights, echoing the reference forecourt.
-const hedge=new THREE.MeshStandardMaterial({color:'#29432d',roughness:1});
+const hedge=new THREE.MeshStandardMaterial({color:'#41483a',roughness:1});
 for(const side of [-1,1]){
  box(world,8.6,.36,.72,hedge,side*8.2,-.01,9.55,false,true);
  for(let i=0;i<12;i++){const x=side*(4.25+i*.72);for(let j=0;j<5;j++){const a=j*2.4+i*.61,shrub=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),j%3===0?foliageLight:foliage);shrub.scale.set(.22,.12,.34);shrub.position.set(x+Math.cos(a)*.2,.25+(j%2)*.06,9.5+Math.sin(a)*.22);shrub.rotation.y=a;world.add(shrub)}}
