@@ -8,6 +8,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9
 const scene=new THREE.Scene();scene.background=new THREE.Color('#162019');scene.fog=new THREE.Fog('#162019',72,140);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,180);
 const target=new THREE.Vector3(0,1.1,0);let theta=.035,phi=1.05,radius=27.5;
+function renderScene(){renderer.render(scene,camera)}
 function placeCamera(){camera.position.set(radius*Math.sin(theta)*Math.sin(phi),target.y+radius*Math.cos(phi),radius*Math.cos(theta)*Math.sin(phi));camera.lookAt(target)}placeCamera();
 scene.add(new THREE.HemisphereLight('#fff0d6','#35434b',1.25));
 const sun=new THREE.DirectionalLight('#ffe0ac',2.25);sun.position.set(-15,28,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
@@ -327,10 +328,11 @@ function landscapeTree(x,z,h=4){
 // Drag to orbit; wheel to zoom.
 const activePointers=new Map();let drag=false,lx=0,ly=0,pinchDistance=0;
 canvas.addEventListener('pointerdown',e=>{activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);if(activePointers.size===1){drag=true;lx=e.clientX;ly=e.clientY}else if(activePointers.size===2){drag=false;const p=[...activePointers.values()];pinchDistance=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
-canvas.addEventListener('pointermove',e=>{if(!activePointers.has(e.pointerId))return;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size===2){const p=[...activePointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);radius=Math.max(23,Math.min(60,radius-(d-pinchDistance)*.045));pinchDistance=d;placeCamera();return}if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;theta-=dx*.005;phi=Math.max(.35,Math.min(1.35,phi+dy*.004));placeCamera()});
+canvas.addEventListener('pointermove',e=>{if(!activePointers.has(e.pointerId))return;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size===2){const p=[...activePointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);radius=Math.max(23,Math.min(60,radius-(d-pinchDistance)*.045));pinchDistance=d;placeCamera();renderScene();return}if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;theta-=dx*.005;phi=Math.max(.35,Math.min(1.35,phi+dy*.004));placeCamera();renderScene()});
 function releasePointer(e){activePointers.delete(e.pointerId);if(activePointers.size===1){const p=[...activePointers.values()][0];lx=p.x;ly=p.y;drag=true}else drag=false}
 canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',releasePointer);
-canvas.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(23,Math.min(60,radius+e.deltaY*.025));placeCamera()},{passive:false});
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);
+canvas.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(23,Math.min(60,radius+e.deltaY*.025));placeCamera();renderScene()},{passive:false});
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderScene()}addEventListener('resize',resize);
 
-function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
+// The architecture is static: render once, then only on user interaction or viewport changes.
+renderScene();
