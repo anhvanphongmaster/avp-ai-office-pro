@@ -48,18 +48,52 @@ function roundedBoxGeometry(w,h,d,r=.1){
  geo.translate(0,0,-d/2);geo.computeVertexNormals();return geo;
 }
 function line(p,x1,z1,x2,z2,y,t=.05){const len=Math.hypot(x2-x1,z2-z1),o=box(p,len,t,.06,M.glow,(x1+x2)/2,y,(z1+z2)/2,false,false);o.rotation.y=-Math.atan2(z2-z1,x2-x1);return o}
-function texture(title,sub='',w=1600,h=420){
- const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
- g.fillStyle='#151b22';g.beginPath();g.roundRect(12,12,w-24,h-24,54);g.fill();
- g.strokeStyle='#d8bd91';g.lineWidth=10;g.stroke();
- g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff8ec';
- let size=sub?116:132;g.font='700 '+size+'px Arial';
- while(g.measureText(title).width>w-150&&size>54){size-=4;g.font='700 '+size+'px Arial'}
- g.fillText(title,w/2,sub?h*.39:h*.52,w-150);
- if(sub){g.fillStyle='#e1d7c8';let subSize=66;g.font='500 '+subSize+'px Arial';while(g.measureText(sub).width>w-160&&subSize>36){subSize-=3;g.font='500 '+subSize+'px Arial'}g.fillText(sub,w/2,h*.75,w-160)}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t
+function drawBoardIcon(g,kind,cx,cy,scale=1){
+ g.save();g.translate(cx,cy);g.scale(scale,scale);g.strokeStyle='#f4dcae';g.fillStyle='rgba(244,220,174,.08)';g.lineWidth=11;g.lineCap='round';g.lineJoin='round';
+ const path=(points)=>{g.beginPath();points.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
+ if(kind==='creative'){g.strokeRect(-54,-38,108,78);path([[-54,-38],[-28,-62],[0,-38],[28,-62],[54,-38]]);g.strokeRect(-45,-58,90,18);g.beginPath();g.moveTo(-1,-10);g.lineTo(24,3);g.lineTo(-1,17);g.closePath();g.stroke()}
+ else if(kind==='operations'){path([[-58,-20],[0,-55],[58,-20],[0,15],[-58,-20]]);path([[-58,4],[0,39],[58,4]]);path([[-58,28],[0,63],[58,28]])}
+ else if(kind==='idea'){g.beginPath();g.arc(0,-13,34,Math.PI*1.08,Math.PI*1.92);g.stroke();path([[-23,9],[-18,31],[18,31],[23,9]]);path([[-13,45],[13,45]]);path([[0,-72],[0,-58]]);path([[-68,-16],[-54,-11]]);path([[68,-16],[54,-11]]);path([[-47,-62],[-37,-51]]);path([[47,-62],[37,-51]])}
+ else if(kind==='content'){g.strokeRect(-43,-58,86,116);path([[-22,-27],[23,-27]]);path([[-22,-4],[23,-4]]);path([[-22,19],[23,19]])}
+ else if(kind==='video'){g.strokeRect(-52,-31,72,62);path([[20,-17],[58,-39],[58,39],[20,17]])}
+ else if(kind==='website'){g.strokeRect(-57,-43,114,72);path([[-57,-20],[57,-20]]);path([[0,29],[0,49]]);path([[-28,50],[28,50]])}
+ else if(kind==='contact'){g.beginPath();g.roundRect(-60,-42,120,75,20);g.stroke();path([[-24,33],[-43,53],[-38,29]]);[-25,0,25].forEach(x=>{g.beginPath();g.arc(x,-5,5,0,Math.PI*2);g.fill()})}
+ else if(kind==='support'){g.beginPath();g.arc(0,0,53,Math.PI,Math.PI*2);g.stroke();g.strokeRect(-60,-3,20,42);g.strokeRect(40,-3,20,42);path([[40,37],[24,52],[0,52]])}
+ g.restore();
 }
-function sign(p,title,sub,x,y,z,w,h){const m=new THREE.MeshBasicMaterial({map:texture(title,sub),transparent:true,side:THREE.DoubleSide});const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);p.add(o);return o}
+function boardTexture(title,subtitle,icon,w=1600,h=430){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+ g.clearRect(0,0,w,h);g.shadowColor='rgba(244,184,94,.28)';g.shadowBlur=23;
+ const r=58;g.beginPath();g.roundRect(13,13,w-26,h-26,r);g.fillStyle='#101820';g.fill();g.shadowBlur=0;
+ g.strokeStyle='#d6bd91';g.lineWidth=9;g.stroke();
+ g.strokeStyle='rgba(245,213,163,.28)';g.lineWidth=3;g.beginPath();g.roundRect(28,28,w-56,h-56,r-13);g.stroke();
+ drawBoardIcon(g,icon,145,h/2,.94);
+ const left=285,available=w-left-55;
+ g.textAlign='left';g.textBaseline='middle';g.fillStyle='#fff7e8';
+ let size=title.length>23?88:title.length>17?98:112;g.font='800 '+size+'px Arial';
+ while(g.measureText(title).width>available&&size>48){size-=3;g.font='800 '+size+'px Arial'}
+ g.fillText(title,left,subtitle?h*.39:h*.51,available);
+ if(subtitle){g.fillStyle='#e2d6c4';let subSize=49;g.font='500 '+subSize+'px Arial';while(g.measureText(subtitle).width>available&&subSize>27){subSize-=2;g.font='500 '+subSize+'px Arial'}g.fillText(subtitle,left,h*.76,available)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+function labelPanel(p,title,subtitle,icon,x,y,z,w,h){
+ const backing=new THREE.Mesh(roundedBoxGeometry(w,h,.12,.13),new THREE.MeshStandardMaterial({color:'#111820',roughness:.34,metalness:.22}));
+ backing.position.set(x,y,z-.055);backing.castShadow=false;backing.receiveShadow=false;p.add(backing);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(w-.08,h-.08),new THREE.MeshBasicMaterial({map:boardTexture(title,subtitle,icon),transparent:true,side:THREE.DoubleSide,toneMapped:false}));
+ face.position.set(x,y,z+.012);p.add(face);
+ return backing;
+}
+function wallBrand(p,x,y,z,w,h){
+ const c=document.createElement('canvas');c.width=1000;c.height=560;const g=c.getContext('2d');
+ g.clearRect(0,0,c.width,c.height);g.textAlign='center';g.lineCap='square';g.lineJoin='miter';
+ g.shadowColor='#ffc36b';g.shadowBlur=30;g.strokeStyle='#ffe0a4';g.lineWidth=28;
+ g.beginPath();g.moveTo(390,240);g.lineTo(500,42);g.lineTo(610,240);g.stroke();
+ g.shadowBlur=0;g.fillStyle='#fff0d2';g.font='800 82px Arial';g.fillText('AVP OFFICE PRO',500,365);
+ g.fillStyle='#e6d4b6';g.font='500 34px Arial';g.fillText('SÁNG TẠO  •  VẬN HÀNH',500,430);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}));
+ m.position.set(x,y,z);p.add(m);return m;
+}
 function pillar(x,z,h=3.2){box(world,.09,h,.09,M.frame,x,h/2,z,false,false)}
 // PHASE 1 — footprint, clipped corners, glass envelope, central spine and main entry.
 box(world,100,.25,100,new THREE.MeshStandardMaterial({color:'#202a22',roughness:1}),0,-.3,0,false,true);
@@ -89,12 +123,12 @@ for(const x of [-11.55,-5.35,5.35,11.55]){
 for(const side of [-1,1]){const x=side*3.45;box(world,.07,3.15,12.5,M.glass,x,1.7,.05,false,false);for(let z=-6.15;z<=6.15;z+=1.5)box(world,.08,3.2,.08,M.frame,x,1.72,z,false,false)}
 box(world,4.8,4.15,.5,M.wood,0,2.18,-6.65);
 for(let x=-2.25;x<=2.25;x+=.16)box(world,.045,4,.07,M.wood2,x,2.18,-6.35,false,false);
-sign(world,'AVP OFFICE PRO','SÁNG TẠO • VẬN HÀNH',0,2.85,-6.05,4.65,1.28);
+wallBrand(world,0,2.82,-6.365,3.75,2.1);
 box(world,8,.22,1,M.concrete,0,-.12,8,false,true);
 for(let i=0;i<3;i++)box(world,8.6-i*.5,.16,.48,M.stone,0,-.18-i*.11,8.65+i*.43,false,true);
 line(world,-3,7.22,3,7.22,3.96,.08);
-sign(world,'VĂN PHÒNG 1','SÁNG TẠO & SẢN XUẤT',-8.7,4.35,-7.1,7.1,1.48);
-sign(world,'VĂN PHÒNG 2','VẬN HÀNH & HỖ TRỢ',8.7,4.35,-7.1,7.1,1.48);
+labelPanel(world,'VĂN PHÒNG 1','SÁNG TẠO • SẢN XUẤT','creative',-8.7,4.35,-7.1,7.1,1.48);
+labelPanel(world,'VĂN PHÒNG 2','VẬN HÀNH • HỖ TRỢ','operations',8.7,4.35,-7.1,7.1,1.48);
 const planter=new THREE.MeshStandardMaterial({color:'#25332d',roughness:.92});
 for(const x of [-12,-8,-4,4,8,12]){box(world,.9,.42,.9,planter,x,.38,8.2,false,true);const soil=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.12,20),new THREE.MeshStandardMaterial({color:'#382b1f'}));soil.position.set(x,.65,8.2);world.add(soil)}
 
@@ -150,16 +184,16 @@ function workstation(zone){
   const mouse=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),chairMat);mouse.scale.set(1,.35,1.35);mouse.position.set(x+dx+.48,1.0,z+.32);world.add(mouse);
   chair(x+dx,z+1.28);
  }
- const tag=sign(world,zone.label,'',x,2.55,z+.05,3.45,.72);tag.position.z=z+.72;
+ const tag=labelPanel(world,zone.label,zone.description,zone.icon,x,2.5,z+.72,3.65,.92);
  zone.group=tag;
 }
 const zones=[
- {side:-1,row:-1,label:'Ý TƯỞNG & KẾ HOẠCH',screenTitle:'NGHIÊN CỨU • LẬP KẾ HOẠCH',screens:[-2.55,-1.7,1.7,2.55]},
- {side:-1,row:0,label:'NỘI DUNG',screenTitle:'BIÊN TẬP • KỊCH BẢN • TÀI LIỆU',screens:[-1.65,1.65]},
- {side:-1,row:1,label:'SẢN XUẤT VIDEO',screenTitle:'QUAY • DỰNG • HẬU KỲ',screens:[-2.8,-1.4,0,1.4,2.8]},
- {side:1,row:-1,label:'QUẢN TRỊ WEBSITE',screenTitle:'PHÁT TRIỂN • CẬP NHẬT • BẢO TRÌ',screens:[-2.8,-1.4,0,1.4,2.8]},
- {side:1,row:0,label:'KÊNH LIÊN HỆ',screenTitle:'GMAIL • ZALO • FACEBOOK • TIKTOK',screens:[]},
- {side:1,row:1,label:'CHĂM SÓC KHÁCH HÀNG',screenTitle:'TIẾP NHẬN • TƯ VẤN • HỖ TRỢ',screens:[-2.45,-1.25,1.25,2.45]}
+ {side:-1,row:-1,label:'Ý TƯỞNG',description:'NGHIÊN CỨU • LẬP KẾ HOẠCH',icon:'idea',screenTitle:'Ý TƯỞNG & KẾ HOẠCH',screens:[-2.55,-1.7,1.7,2.55]},
+ {side:-1,row:0,label:'NỘI DUNG',description:'BIÊN TẬP • KỊCH BẢN • TÀI LIỆU',icon:'content',screenTitle:'NỘI DUNG',screens:[-1.65,1.65]},
+ {side:-1,row:1,label:'SẢN XUẤT VIDEO',description:'QUAY • DỰNG • HẬU KỲ',icon:'video',screenTitle:'DỰNG VIDEO',screens:[-2.8,-1.4,0,1.4,2.8]},
+ {side:1,row:-1,label:'QUẢN TRỊ WEBSITE',description:'PHÁT TRIỂN • CẬP NHẬT • BẢO TRÌ',icon:'website',screenTitle:'QUẢN TRỊ WEBSITE',screens:[-2.8,-1.4,0,1.4,2.8]},
+ {side:1,row:0,label:'KÊNH LIÊN HỆ',description:'GMAIL • ZALO • FACEBOOK • TIKTOK',icon:'contact',screenTitle:'KÊNH LIÊN HỆ',screens:[]},
+ {side:1,row:1,label:'CHĂM SÓC KHÁCH HÀNG',description:'TIẾP NHẬN • TƯ VẤN • HỖ TRỢ',icon:'support',screenTitle:'CHĂM SÓC KHÁCH HÀNG',screens:[-2.45,-1.25,1.25,2.45]}
 ];
 zones.forEach(workstation);
 // The contact hub uses four service tiles instead of desktop monitors, as in the reference.
