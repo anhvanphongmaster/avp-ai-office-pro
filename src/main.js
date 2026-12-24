@@ -118,6 +118,79 @@ function bookshelf(x){
 }
 bookshelf(-8.9);bookshelf(8.9);
 
+
+// PHASE 3 — signature lobby, indoor planting, warm architectural lighting and facade detail.
+const foliage=new THREE.MeshStandardMaterial({color:'#426b3a',roughness:.86});
+const foliageLight=new THREE.MeshStandardMaterial({color:'#668a48',roughness:.82});
+const ceramic=new THREE.MeshStandardMaterial({color:'#ddd4c3',roughness:.48});
+const gold=new THREE.MeshStandardMaterial({color:'#efc477',metalness:.62,roughness:.26,emissive:'#6c4114',emissiveIntensity:.6});
+function potPlant(x,z,s=1){
+ const pot=new THREE.Mesh(new THREE.CylinderGeometry(.25*s,.34*s,.48*s,20),ceramic);pot.position.set(x,.42*s,z);world.add(pot);
+ const soil=new THREE.Mesh(new THREE.CylinderGeometry(.24*s,.24*s,.07*s,18),new THREE.MeshStandardMaterial({color:'#3b2b1d'}));soil.position.set(x,.67*s,z);world.add(soil);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.045*s,.075*s,1.0*s,8),new THREE.MeshStandardMaterial({color:'#735037'}));trunk.position.set(x,1.18*s,z);world.add(trunk);
+ for(let i=0;i<7;i++){const a=i*Math.PI*2/7,leaf=new THREE.Mesh(new THREE.SphereGeometry(.22*s,10,8),i%2?foliage:foliageLight);leaf.scale.set(.62,1.55,.48);leaf.position.set(x+Math.cos(a)*.27*s,1.68*s+(i%3)*.09*s,z+Math.sin(a)*.27*s);leaf.rotation.z=-Math.cos(a)*.35;leaf.rotation.x=Math.sin(a)*.25;world.add(leaf)}
+}
+function floorTree(){
+ const soilMat=new THREE.MeshStandardMaterial({color:'#30291f',roughness:1});
+ const bed=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.34,.28,64),soilMat);bed.position.set(0,.28,2.35);world.add(bed);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.43,.055,10,72),M.glow);ring.rotation.x=Math.PI/2;ring.position.set(0,.31,2.35);world.add(ring);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2.35,12),new THREE.MeshStandardMaterial({color:'#765139',roughness:.9}));trunk.position.set(0,1.48,2.35);world.add(trunk);
+ const crownPositions=[[-.55,2.6,2.15],[.5,2.75,2.25],[0,3.05,2.55],[-.2,2.65,2.75],[.58,2.45,2.58],[0,2.35,2.22],[-.7,2.4,2.55]];
+ crownPositions.forEach((v,i)=>{const leaf=new THREE.Mesh(new THREE.SphereGeometry(.62+(i%2)*.1,12,10),i%2?foliage:foliageLight);leaf.scale.set(1,.78,.9);leaf.position.set(...v);world.add(leaf)});
+}
+function loungeChair(x,z,rot=0){
+ const g=new THREE.Group();world.add(g);g.position.set(x,0,z);g.rotation.y=rot;
+ const cream=new THREE.MeshStandardMaterial({color:'#e8dfd0',roughness:.86});
+ box(g,1.05,.32,.92,cream,0,.58,0);
+ box(g,1.05,.9,.2,cream,0,1.08,-.36);
+ box(g,.18,.52,.9,cream,-.48,.78,0);box(g,.18,.52,.9,cream,.48,.78,0);
+ for(const dx of [-.38,.38])for(const dz of [-.31,.31])box(g,.08,.38,.08,metal,dx,.23,dz,false,false);
+}
+function lobbyFurniture(){
+ // A pair of low lounge chairs and a round coffee table in front of the AVP logo wall.
+ loungeChair(-.92,-2.05,.14);loungeChair(.92,-2.05,-.14);
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.12,32),deskTop);top.position.set(0,.78,-2.18);world.add(top);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.62,20),metal);base.position.set(0,.42,-2.18);world.add(base);
+ floorTree();
+ // Matching tall planters flank the timber brand wall.
+ potPlant(-2.65,-4.45,1.35);potPlant(2.65,-4.45,1.35);
+}
+lobbyFurniture();
+// Indoor plants soften the glass partitions and office corners without blocking workstations.
+[[-12.3,-5.3],[-4.4,-5.3],[-12.5,-1.9],[-4.4,1.8],[-12.5,5.8],[-4.5,5.9],[12.3,-5.3],[4.4,-5.3],[12.5,-1.9],[4.4,1.8],[12.5,5.8],[4.5,5.9]].forEach((p,i)=>potPlant(p[0],p[1],i%3===0?1.12:.88));
+// Exterior front planting beds and low bollard lights, echoing the reference forecourt.
+const hedge=new THREE.MeshStandardMaterial({color:'#29432d',roughness:1});
+for(const side of [-1,1]){
+ box(world,8.6,.36,.72,hedge,side*8.2,-.01,9.55,false,true);
+ for(let i=0;i<7;i++){const x=side*(4.7+i*.98),shrub=new THREE.Mesh(new THREE.SphereGeometry(.42+(i%2)*.08,10,8),foliage);shrub.scale.set(1,.45,.8);shrub.position.set(x,.34,9.5);world.add(shrub)}
+}
+for(const x of [-13,-9,-5,5,9,13]){
+ box(world,.12,.72,.12,M.frame,x,.36,9.15,false,false);
+ box(world,.18,.22,.18,M.glow,x,.78,9.15,false,false);
+ const lamp=new THREE.PointLight('#ffbd68',.8,4);lamp.position.set(x,.95,9.15);scene.add(lamp);
+}
+// Warm vertical façade sconces, front canopy glow and lit step nosings.
+for(const x of [-12.7,-4.1,4.1,12.7]){
+ box(world,.09,1.5,.12,M.glow,x,1.75,7.22,false,false);
+ const light=new THREE.PointLight('#ffba61',1.15,5);light.position.set(x,2,7.0);scene.add(light);
+}
+for(let i=0;i<3;i++)line(world,-3.75,8.05+i*.43,3.75,8.05+i*.43,-.02+i*.025,.06);
+for(const x of [-2.8,2.8])potPlant(x,7.65,1.2);
+// Accent lighting along the timber spine and in each functional bay.
+for(const x of [-2.36,2.36])box(world,.045,3.5,.08,M.glow,x,2.35,-6.02,false,false);
+for(const side of [-1,1])for(const z of [-4.4,0,4.4]){
+ const lamp=new THREE.PointLight('#ffe0b0',.58,7);lamp.position.set(side*8.6,3.0,z);scene.add(lamp);
+}
+// Sculptural AVP mark above the wall lettering, built as three luminous metal strokes.
+const markY=3.55,markZ=-5.98;
+const strokeA=box(world,.2,1.4,.13,gold,-.32,markY,markZ,false,false);strokeA.rotation.z=-.48;
+const strokeB=box(world,.2,1.4,.13,gold,.32,markY,markZ,false,false);strokeB.rotation.z=.48;
+box(world,.7,.16,.14,gold,0,3.35,markZ,false,false);
+// Brushed brass handles for both central glass door leaves.
+for(const x of [-.78,.78])box(world,.045,.62,.06,gold,x,1.6,7.12,false,false);
+// Low wall wash on the side boundaries and soft warm pools near the lobby.
+const lobbyGlow=new THREE.PointLight('#ffc879',1.6,10);lobbyGlow.position.set(0,3.6,-3.4);scene.add(lobbyGlow);
+
 // Drag to orbit; wheel to zoom.
 let drag=false,lx=0,ly=0;
 canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)});
