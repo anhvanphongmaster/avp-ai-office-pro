@@ -19,7 +19,7 @@ const M={
  wall:new THREE.MeshStandardMaterial({color:'#756858',roughness:.82}),wood:new THREE.MeshStandardMaterial({color:'#4b2c1d',roughness:.72}),
  wood2:new THREE.MeshStandardMaterial({color:'#96704b',roughness:.62}),glass:new THREE.MeshPhysicalMaterial({color:'#d3e1df',roughness:.1,metalness:.025,transparent:true,opacity:.13,side:THREE.DoubleSide}),
  frame:new THREE.MeshStandardMaterial({color:'#232b30',metalness:.55,roughness:.42}),glow:new THREE.MeshStandardMaterial({color:'#ffca74',emissive:'#ff9d35',emissiveIntensity:2.4}),
- dark:new THREE.MeshStandardMaterial({color:'#11191f',roughness:.55}),stone:new THREE.MeshStandardMaterial({color:'#dfd5c2',roughness:.88}),gold:new THREE.MeshStandardMaterial({color:'#efc477',metalness:.62,roughness:.26,emissive:'#6c4114',emissiveIntensity:.6})
+ dark:new THREE.MeshStandardMaterial({color:'#11191f',roughness:.55}),stone:new THREE.MeshStandardMaterial({color:'#dfd5c2',roughness:.88}),M.gold:new THREE.MeshStandardMaterial({color:'#efc477',metalness:.62,roughness:.26,emissive:'#6c4114',emissiveIntensity:.6})
 };
 // Procedural architectural surface maps: warm honed stone and vertical timber grain.
 function makeSurface(base,vein,repeatX,repeatY,grain=false){
@@ -129,7 +129,7 @@ function workstation(zone){
   box(world,.68,.66,.82,deskEdge,x+dx,.43,z-.02,false,true);
   for(const y of [.28,.48,.68]){
    box(world,.58,.15,.025,deskTop,x+dx,y,z+.405,false,false);
-   box(world,.12,.025,.035,gold,x+dx,y,z+.43,false,false);
+   box(world,.12,.025,.035,M.gold,x+dx,y,z+.43,false,false);
   }
  }
  zone.screens.forEach((offset,i)=>monitor(x+offset,z-.35,zone.screenTitle,i+zone.row*3+(zone.side>0?8:0)));
@@ -289,11 +289,11 @@ for(const side of [-1,1])for(const z of [-4.4,0,4.4]){
 }
 // Sculptural AVP mark above the wall lettering, built as three luminous metal strokes.
 const markY=3.55,markZ=-5.98;
-const strokeA=box(world,.2,1.4,.13,gold,-.32,markY,markZ,false,false);strokeA.rotation.z=-.48;
-const strokeB=box(world,.2,1.4,.13,gold,.32,markY,markZ,false,false);strokeB.rotation.z=.48;
-box(world,.7,.16,.14,gold,0,3.35,markZ,false,false);
+const strokeA=box(world,.2,1.4,.13,M.gold,-.32,markY,markZ,false,false);strokeA.rotation.z=-.48;
+const strokeB=box(world,.2,1.4,.13,M.gold,.32,markY,markZ,false,false);strokeB.rotation.z=.48;
+box(world,.7,.16,.14,M.gold,0,3.35,markZ,false,false);
 // Brushed brass handles for both central glass door leaves.
-for(const x of [-.78,.78])box(world,.045,.62,.06,gold,x,1.6,7.12,false,false);
+for(const x of [-.78,.78])box(world,.045,.62,.06,M.gold,x,1.6,7.12,false,false);
 // Low wall wash on the side boundaries and soft warm pools near the lobby.
 const lobbyGlow=new THREE.PointLight('#ffc879',1.6,10);lobbyGlow.position.set(0,3.6,-3.4);scene.add(lobbyGlow);
 
