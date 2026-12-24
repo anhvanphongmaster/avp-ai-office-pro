@@ -17,6 +17,16 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button,a{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
 .app{position:relative;width:100%;height:100dvh;min-height:0;display:block;overflow:hidden;background:var(--night)}
+.brand-overlay{
+  position:absolute;z-index:6;top:22px;left:28px;display:flex;align-items:center;gap:12px;
+  padding:0;border:0;background:transparent;color:#f0f2f3;text-align:left;cursor:pointer;
+  filter:drop-shadow(0 3px 12px rgba(0,0,0,.34));transition:opacity .18s,transform .18s
+}
+.brand-overlay:hover{opacity:.92;transform:translateY(-1px)}
+.brand-logo{display:grid;place-items:center;width:48px;height:48px;color:#e8c48d;filter:drop-shadow(0 0 10px rgba(216,172,108,.22))}
+.brand-logo svg{width:48px;height:44px}
+.brand-name strong{display:block;color:#f1f2f2;font:800 16px/1.1 var(--display);letter-spacing:.025em}
+.brand-name small{display:block;margin-top:5px;color:#c0cbd0;font-size:8px;font-weight:700;letter-spacing:.2em}
 .visual-stage{position:absolute;inset:0;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#263b43 0%,#14232e 44%,#0a121b 100%)}
 #officeCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none;cursor:grab}
 #officeCanvas:active{cursor:grabbing}
@@ -62,8 +72,6 @@ button,a{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible{
  .system-dock{min-width:330px;padding:0 12px;gap:9px}
 }
 @media(orientation:landscape) and (max-height:620px){
- .app{grid-template-rows:54px minmax(0,1fr)}
- .topbar{height:54px;grid-template-columns:180px minmax(0,1fr) 90px;padding:0 12px}
  .brand-overlay{
   position:absolute;z-index:6;top:22px;left:28px;display:flex;align-items:center;gap:12px;
   padding:0;border:0;background:transparent;color:#f0f2f3;text-align:left;cursor:pointer;
@@ -74,8 +82,8 @@ button,a{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible{
 .brand-logo svg{width:48px;height:44px}
 .brand-name strong{display:block;color:#f1f2f2;font:800 16px/1.1 var(--display);letter-spacing:.025em}
 .brand-name small{display:block;margin-top:5px;color:#c0cbd0;font-size:8px;font-weight:700;letter-spacing:.2em}
- .main-nav{gap:2px}.nav-item{height:35px;padding:0 8px;gap:5px;font-size:8px}.nav-icon{font-size:14px;width:14px;height:14px}
- .top-actions{gap:8px}.utility-button{width:25px;height:28px}.utility-button span{font-size:19px}.profile-button span{width:28px;height:28px;font-size:8px}
+ .brand-overlay{top:9px;left:12px;gap:6px}
+ .brand-logo,.brand-logo svg{width:30px;height:28px}.brand-name strong{font-size:9px}.brand-name small{font-size:5px;margin-top:2px}
  .selection-pill{top:9px;padding:5px 9px;font-size:6px}
  .stage-help{top:10px;right:12px;font-size:5px;gap:6px}
  .bottom-dock{left:12px;right:12px;bottom:10px;gap:7px}
