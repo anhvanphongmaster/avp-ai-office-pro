@@ -979,16 +979,10 @@ function focusRoom(room) {
   if (activeView !== view) setNav(view);
   tweenCamera(new THREE.Vector3(room.x, 1.1, room.z), 22.5, 820);
 }
-document.querySelectorAll(".nav-item").forEach((button) => {
-  button.addEventListener("click", () => {
-    const view = button.dataset.view;
-    if (view === "home") focusView("home");
-    else if (view === "office1") focusView("office1");
-    else if (view === "office2") focusView("office2");
-    else notify(view === "tasks" ? "Khu vực Công việc sẽ được triển khai sau phần không gian 3D." : "Khu vực Báo cáo sẽ được triển khai sau phần không gian 3D.");
-  });
-});
+$("#brandHome").addEventListener("click", () => focusView("home"));
 $("#overviewButton").addEventListener("click", () => focusView("home"));
+$("#office1Button").addEventListener("click", () => focusView("office1"));
+$("#office2Button").addEventListener("click", () => focusView("office2"));
 $("#moveButton").addEventListener("click", () => {
   moveMode = !moveMode;
   orbit.enablePan = moveMode;
