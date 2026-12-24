@@ -54,9 +54,17 @@ try {
   showError(error);
   throw error;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 1000 ? 1.2 : 1.65));
-renderer.shadowMap.enabled = window.innerWidth >= 1000;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const deviceCores = navigator.hardwareConcurrency || 4;
+const deviceMemory = navigator.deviceMemory || 4;
+const maxQualityPixelRatio = Math.min(
+  window.devicePixelRatio || 1,
+  (window.innerWidth < 1100 || deviceCores <= 4 || deviceMemory <= 4) ? 1.0 : 1.3
+);
+let currentPixelRatio = maxQualityPixelRatio;
+renderer.setPixelRatio(currentPixelRatio);
+// Dynamic shadow maps are a major GPU cost for this detailed architectural scene.
+// The facade and warm emissive strips provide depth without per-frame shadow rendering.
+renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -73,19 +81,35 @@ orbit.maxPolarAngle = Math.PI * 0.49;
 orbit.target.set(0, 1.2, 0);
 orbit.update();
 
+let renderRequestId = 0;
+let lastFrameAt = 0;
+let smoothFrameMs = 16.7;
+let frameSamples = 0;
+let fpsFrames = 0;
+let fpsWindowStart = 0;
+let lastInteractionAt = 0;
+let lastAdaptiveCheck = 0;
+function requestRender() {
+  if (!renderRequestId && !document.hidden) {
+    renderRequestId = requestAnimationFrame(renderFrame);
+  }
+}
+orbit.addEventListener("change", () => {
+  lastInteractionAt = performance.now();
+  requestRender();
+});
+orbit.addEventListener("start", () => {
+  lastInteractionAt = performance.now();
+  requestRender();
+});
+
 scene.add(new THREE.HemisphereLight(0xbed1d6, 0x4a453c, 1.72));
 const moonFill = new THREE.DirectionalLight(0x8aa8c1, 1.0);
 moonFill.position.set(21, 30, -18);
 scene.add(moonFill);
-const keyLight = new THREE.DirectionalLight(0xffdfb1, 3.15);
+const keyLight = new THREE.DirectionalLight(0xffdfb1, 2.8);
 keyLight.position.set(-19, 34, 26);
-keyLight.castShadow = renderer.shadowMap.enabled;
-keyLight.shadow.mapSize.set(2048, 2048);
-keyLight.shadow.camera.left = -34;
-keyLight.shadow.camera.right = 34;
-keyLight.shadow.camera.top = 34;
-keyLight.shadow.camera.bottom = -34;
-keyLight.shadow.bias = -0.00022;
+keyLight.castShadow = false;
 scene.add(keyLight);
 const frontLight = new THREE.DirectionalLight(0xffebd1, 0.72);
 frontLight.position.set(0, 18, 40);
@@ -126,8 +150,8 @@ const M = {
   blue: material("#79a9c7", 0.4, 0.2),
   ivory: material("#e5ddca", 0.86),
   paper: material("#eee8d9", 0.86),
-  glass: new THREE.MeshPhysicalMaterial({ color: "#a8c4c8", roughness: 0.12, metalness: 0.08, transparent: true, opacity: 0.23, transmission: 0.08, side: THREE.DoubleSide, depthWrite: false }),
-  windowGlass: new THREE.MeshPhysicalMaterial({ color: "#789aa9", roughness: 0.16, metalness: 0.12, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }),
+  glass: new THREE.MeshStandardMaterial({ color: "#a8c4c8", roughness: 0.32, metalness: 0.08, transparent: true, opacity: 0.23, side: THREE.DoubleSide, depthWrite: false }),
+  windowGlass: new THREE.MeshStandardMaterial({ color: "#789aa9", roughness: 0.38, metalness: 0.12, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }),
   led: new THREE.MeshStandardMaterial({ color: "#ffdb9d", emissive: "#ffb84d", emissiveIntensity: 2.1, roughness: 0.3, metalness: 0.15 }),
   ledWarm: new THREE.MeshStandardMaterial({ color: "#ffdca0", emissive: "#ff9e32", emissiveIntensity: 1.45, roughness: 0.34 })
 };
@@ -142,7 +166,7 @@ const lightAccents = [];
 function box(parent, x, y, z, w, h, d, mat, options = {}) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   mesh.position.set(x, y, z);
-  mesh.castShadow = options.castShadow !== undefined ? options.castShadow : renderer.shadowMap.enabled;
+  mesh.castShadow = false;
   mesh.receiveShadow = options.receiveShadow !== false;
   parent.add(mesh);
   return mesh;
@@ -150,7 +174,7 @@ function box(parent, x, y, z, w, h, d, mat, options = {}) {
 function cylinder(parent, x, y, z, radiusTop, radiusBottom, height, mat, segments = 16, options = {}) {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments), mat);
   mesh.position.set(x, y, z);
-  mesh.castShadow = options.castShadow !== false && renderer.shadowMap.enabled;
+  mesh.castShadow = false;
   mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
@@ -399,27 +423,43 @@ function plant(parent, x, z, scale = 1, variant = 0) {
   g.scale.setScalar(scale);
   parent.add(g);
   const potHeight = variant === 2 ? .72 : .52;
-  cylinder(g, 0, potHeight / 2, 0, .38, .31, potHeight, M.pot, 20, { castShadow: false });
-  cylinder(g, 0, potHeight + .015, 0, .31, .31, .035, M.soil, 20, { castShadow: false });
+  cylinder(g, 0, potHeight / 2, 0, .38, .31, potHeight, M.pot, 14, { castShadow: false });
+  cylinder(g, 0, potHeight + .015, 0, .31, .31, .035, M.soil, 14, { castShadow: false });
+  const leaves = [];
+  const pushLeaf = (px, py, pz, radius, sx, sy, sz, colour, rz = 0, rx = 0) => {
+    leaves.push({ px, py, pz, radius, sx, sy, sz, colour, rz, rx });
+  };
   if (variant === 1) {
-    cylinder(g, 0, 1.38, 0, .04, .06, 1.25, M.woodDark, 9, { castShadow: false });
+    cylinder(g, 0, 1.38, 0, .04, .06, 1.25, M.woodDark, 8, { castShadow: false });
     for (let i = 0; i < 8; i++) {
       const a = i * Math.PI * 2 / 8;
-      const leaf = sphere(g, Math.cos(a) * .38, 1.75 + (i % 3) * .08, Math.sin(a) * .38, .25, i % 2 ? M.leafLight : M.leaf, 9, { castShadow: false });
-      leaf.scale.set(.65, 1.6, .55);
-      leaf.rotation.z = Math.cos(a) * .3;
+      pushLeaf(Math.cos(a) * .38, 1.75 + (i % 3) * .08, Math.sin(a) * .38, .25, .65, 1.6, .55,
+        i % 2 ? M.leafLight.color : M.leaf.color, Math.cos(a) * .3, 0);
     }
   } else {
-    cylinder(g, 0, 1.0, 0, .055, .075, .92, M.woodDark, 10, { castShadow: false });
+    cylinder(g, 0, 1.0, 0, .055, .075, .92, M.woodDark, 8, { castShadow: false });
     for (let i = 0; i < 9; i++) {
       const a = i * Math.PI * 2 / 9;
-      const leaf = sphere(g, Math.cos(a) * .34, 1.28 + (i % 3) * .17, Math.sin(a) * .34, .22, i % 2 ? M.leafLight : M.leaf, 9, { castShadow: false });
-      leaf.scale.set(.72, 1.72, .78);
-      leaf.rotation.z = Math.cos(a) * .42;
-      leaf.rotation.x = Math.sin(a) * .35;
+      pushLeaf(Math.cos(a) * .34, 1.28 + (i % 3) * .17, Math.sin(a) * .34, .22, .72, 1.72, .78,
+        i % 2 ? M.leafLight.color : M.leaf.color, Math.cos(a) * .42, Math.sin(a) * .35);
     }
-    sphere(g, 0, 1.74, 0, .24, M.leaf, 10, { castShadow: false });
+    pushLeaf(0, 1.74, 0, .24, 1, 1, 1, M.leaf.color);
   }
+  const foliage = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 6), M.leaf, leaves.length);
+  foliage.castShadow = false;
+  foliage.receiveShadow = false;
+  const dummy = new THREE.Object3D();
+  leaves.forEach((leaf, index) => {
+    dummy.position.set(leaf.px, leaf.py, leaf.pz);
+    dummy.rotation.set(leaf.rx, 0, leaf.rz);
+    dummy.scale.set(leaf.radius * leaf.sx, leaf.radius * leaf.sy, leaf.radius * leaf.sz);
+    dummy.updateMatrix();
+    foliage.setMatrixAt(index, dummy.matrix);
+    foliage.setColorAt(index, new THREE.Color(leaf.colour));
+  });
+  foliage.instanceMatrix.needsUpdate = true;
+  if (foliage.instanceColor) foliage.instanceColor.needsUpdate = true;
+  g.add(foliage);
 }
 function makePlant(parent, x, z, scale = 1) { plant(parent, x, z, scale, 1); }
 function makePerson(parent, x, z, shirtColor = "#748c91", rotation = 0) {
@@ -462,27 +502,98 @@ function makePerson(parent, x, z, shirtColor = "#748c91", rotation = 0) {
 
   return person;
 }
+const treeSpecs = [];
 function tree(parent, x, z, scale = 1, variant = 0) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  g.scale.setScalar(scale);
-  parent.add(g);
-  cylinder(g, 0, 1.6, 0, .2, .32, 3.2, M.woodDark, 10, { castShadow: true });
-  for (let i = 0; i < 5; i++) {
-    const a = i * 2.4 + variant;
-    const start = [0, 1.2 + i * .34, 0];
-    const end = [Math.cos(a) * (1.1 + (i % 2) * .4), 2.8 + i * .36, Math.sin(a) * (1.1 + (i % 2) * .4)];
-    between(g, start, end, .075, M.woodDark, 7);
+  // All campus trees are batched later into shared InstancedMesh objects.
+  treeSpecs.push({ x, z, scale, variant });
+}
+function buildInstancedTrees() {
+  if (!treeSpecs.length) return;
+  const dummy = new THREE.Object3D();
+  const trunkMesh = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.2, .32, 3.2, 8),
+    M.woodDark,
+    treeSpecs.length
+  );
+  trunkMesh.castShadow = false;
+  trunkMesh.receiveShadow = false;
+  treeSpecs.forEach((treeSpec, index) => {
+    dummy.position.set(treeSpec.x, 1.6 * treeSpec.scale, treeSpec.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.setScalar(treeSpec.scale);
+    dummy.updateMatrix();
+    trunkMesh.setMatrixAt(index, dummy.matrix);
+  });
+  trunkMesh.instanceMatrix.needsUpdate = true;
+  world.add(trunkMesh);
+
+  const branchCount = treeSpecs.length * 5;
+  const branchMesh = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.075, .075, 1.7, 6),
+    M.woodDark,
+    branchCount
+  );
+  branchMesh.castShadow = false;
+  branchMesh.receiveShadow = false;
+  let branchIndex = 0;
+  for (const treeSpec of treeSpecs) {
+    for (let i = 0; i < 5; i++) {
+      const angle = i * 2.4 + treeSpec.variant;
+      const start = new THREE.Vector3(0, 1.2 + i * .34, 0).multiplyScalar(treeSpec.scale);
+      const end = new THREE.Vector3(
+        Math.cos(angle) * (1.1 + (i % 2) * .4),
+        2.8 + i * .36,
+        Math.sin(angle) * (1.1 + (i % 2) * .4)
+      ).multiplyScalar(treeSpec.scale);
+      const direction = end.clone().sub(start);
+      dummy.position.copy(start).add(end).multiplyScalar(.5);
+      dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.clone().normalize());
+      dummy.scale.set(treeSpec.scale, direction.length() / 1.7 * treeSpec.scale, treeSpec.scale);
+      dummy.updateMatrix();
+      branchMesh.setMatrixAt(branchIndex++, dummy.matrix);
+    }
   }
-  const canopy = variant % 2 ? M.leafLight : M.leaf;
-  for (let i = 0; i < 13; i++) {
-    const a = i * 2.399 + variant;
-    const radius = .45 + (i % 4) * .2;
-    const y = 3.25 + (i % 5) * .36;
-    const crown = sphere(g, Math.cos(a) * radius, y, Math.sin(a) * radius, .72 + (i % 3) * .12, i % 3 === 0 ? M.leafDark : canopy, 9, { castShadow: true });
-    crown.scale.set(1.05, .88, .98);
+  branchMesh.instanceMatrix.needsUpdate = true;
+  world.add(branchMesh);
+
+  const leavesPerTree = 14;
+  const leafMesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(1, 7, 6),
+    M.leaf,
+    treeSpecs.length * leavesPerTree
+  );
+  leafMesh.castShadow = false;
+  leafMesh.receiveShadow = false;
+  let leafIndex = 0;
+  for (const treeSpec of treeSpecs) {
+    const baseLeaf = treeSpec.variant % 2 ? M.leafLight : M.leaf;
+    for (let i = 0; i < 13; i++) {
+      const angle = i * 2.399 + treeSpec.variant;
+      const radius = .45 + (i % 4) * .2;
+      const size = .72 + (i % 3) * .12;
+      dummy.position.set(
+        treeSpec.x + Math.cos(angle) * radius * treeSpec.scale,
+        (3.25 + (i % 5) * .36) * treeSpec.scale,
+        treeSpec.z + Math.sin(angle) * radius * treeSpec.scale
+      );
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(size * 1.05 * treeSpec.scale, size * .88 * treeSpec.scale, size * .98 * treeSpec.scale);
+      dummy.updateMatrix();
+      leafMesh.setMatrixAt(leafIndex, dummy.matrix);
+      leafMesh.setColorAt(leafIndex, new THREE.Color(i % 3 === 0 ? M.leafDark.color : baseLeaf.color));
+      leafIndex++;
+    }
+    dummy.position.set(treeSpec.x, 4.45 * treeSpec.scale, treeSpec.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.setScalar(.7 * treeSpec.scale);
+    dummy.updateMatrix();
+    leafMesh.setMatrixAt(leafIndex, dummy.matrix);
+    leafMesh.setColorAt(leafIndex, new THREE.Color(M.leafLight.color));
+    leafIndex++;
   }
-  sphere(g, 0, 4.45, 0, .7, M.leafLight, 9, { castShadow: true });
+  leafMesh.instanceMatrix.needsUpdate = true;
+  if (leafMesh.instanceColor) leafMesh.instanceColor.needsUpdate = true;
+  world.add(leafMesh);
 }
 function tableRound(parent, x, z, radius = .9, y = .83, mat = M.woodLight) {
   const group = new THREE.Group();
@@ -848,6 +959,7 @@ function makeTreeLine() {
     }
   }
 }
+const shrubSpecs = [];
 function makePlanters() {
   for (const side of [-1, 1]) {
     for (let i = 0; i < 7; i++) {
@@ -856,14 +968,36 @@ function makePlanters() {
       box(world, x, .18, z, .85, .48, 2.5, M.woodDark);
       for (let j = 0; j < 7; j++) {
         const dz = z - 1.0 + j * .32;
-        sphere(world, x, .68 + (j % 2) * .06, dz, .27, j % 2 ? M.leaf : M.leafLight, 8, { castShadow: false });
+        shrubSpecs.push({ x, y: .68 + (j % 2) * .06, z: dz, colour: j % 2 ? M.leaf.color : M.leafLight.color });
       }
     }
   }
   for (const x of [-17.5, -13.0, -8.5, 8.5, 13.0, 17.5]) {
     box(world, x, .15, 11.85, 2.4, .32, .72, M.woodDark);
-    for (let i = 0; i < 5; i++) sphere(world, x - .85 + i * .42, .5, 11.82, .25, i % 2 ? M.leaf : M.leafLight, 8, { castShadow: false });
+    for (let i = 0; i < 5; i++) shrubSpecs.push({ x: x - .85 + i * .42, y: .5, z: 11.82, colour: i % 2 ? M.leaf.color : M.leafLight.color });
   }
+}
+function buildInstancedShrubs() {
+  if (!shrubSpecs.length) return;
+  const mesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(1, 7, 6),
+    M.leaf,
+    shrubSpecs.length
+  );
+  const dummy = new THREE.Object3D();
+  shrubSpecs.forEach((spec, index) => {
+    dummy.position.set(spec.x, spec.y, spec.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(.27, .27, .27);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(index, dummy.matrix);
+    mesh.setColorAt(index, new THREE.Color(spec.colour));
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  world.add(mesh);
 }
 function buildPartitions() {
   addVerticalPartition(-4.2, -10.8, 10.7, [-5.15, 5.15]);
@@ -929,6 +1063,8 @@ function makeArchitecture() {
   }
 }
 makeArchitecture();
+buildInstancedTrees();
+buildInstancedShrubs();
 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), material("#0d1b1b", .98));
 ground.rotation.x = -Math.PI / 2;
@@ -965,6 +1101,7 @@ function tweenCamera(target, distance, duration = 950) {
     start: performance.now(),
     duration
   };
+  requestRender();
 }
 function focusView(view) {
   setNav(view);
@@ -998,6 +1135,7 @@ $("#rotateButton").addEventListener("click", () => {
   orbit.autoRotate = autoRotate;
   orbit.autoRotateSpeed = .48;
   $("#rotateButton").classList.toggle("active", autoRotate);
+  requestRender();
 });
 $("#retryScene").addEventListener("click", () => window.location.reload());
 
@@ -1006,6 +1144,7 @@ function zoomCamera(factor) {
   const distance = THREE.MathUtils.clamp(offset.length() * factor, orbit.minDistance, orbit.maxDistance);
   offset.setLength(distance);
   camera.position.copy(orbit.target.clone().add(offset));
+  requestRender();
 }
 function raycastRoom(event) {
   const rect = canvas.getBoundingClientRect();
@@ -1049,16 +1188,27 @@ function resize() {
   if (!width || !height) return;
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
+  renderer.setPixelRatio(currentPixelRatio);
   renderer.setSize(width, height, false);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 1000 ? 1.2 : 1.65));
+  requestRender();
 }
 const resizeObserver = new ResizeObserver(resize);
 resizeObserver.observe(stage);
 window.addEventListener("orientationchange", () => setTimeout(resize, 150));
 resize();
 
-function animate(now) {
-  requestAnimationFrame(animate);
+function renderFrame(now) {
+  renderRequestId = 0;
+  if (document.hidden) return;
+
+  if (lastFrameAt) {
+    const delta = Math.min(100, now - lastFrameAt);
+    smoothFrameMs = smoothFrameMs * .88 + delta * .12;
+    frameSamples++;
+  }
+  lastFrameAt = now;
+  fpsFrames++;
+
   if (cameraTween) {
     const t = Math.min(1, (now - cameraTween.start) / cameraTween.duration);
     const eased = t * t * (3 - 2 * t);
@@ -1066,11 +1216,54 @@ function animate(now) {
     orbit.target.lerpVectors(cameraTween.fromTarget, cameraTween.toTarget, eased);
     if (t >= 1) cameraTween = null;
   }
+
   orbit.update();
   renderer.render(scene, camera);
-  if (!loading.classList.contains("done") && renderer.info.render.frame > 0) loading.classList.add("done");
+
+  if (!loading.classList.contains("done") && renderer.info.render.frame > 0) {
+    loading.classList.add("done");
+  }
+
+  if (!fpsWindowStart) fpsWindowStart = now;
+  if (now - fpsWindowStart >= 650) {
+    const fps = Math.round(fpsFrames * 1000 / Math.max(1, now - fpsWindowStart));
+    const fpsStatus = $("#fpsStatus");
+    if (fpsStatus) fpsStatus.textContent = "FPS " + fps + " · AUTO";
+    fpsFrames = 0;
+    fpsWindowStart = now;
+  }
+
+  // Adaptive render resolution: lower it quickly if frame time rises; restore
+  // quality slowly only after the device demonstrates spare GPU headroom.
+  if (frameSamples >= 24 && now - lastAdaptiveCheck > 900) {
+    lastAdaptiveCheck = now;
+    let nextRatio = currentPixelRatio;
+    if (smoothFrameMs > 21.5) nextRatio = Math.max(.72, currentPixelRatio - .1);
+    else if (smoothFrameMs < 15.5 && currentPixelRatio < maxQualityPixelRatio) {
+      nextRatio = Math.min(maxQualityPixelRatio, currentPixelRatio + .05);
+    }
+    if (Math.abs(nextRatio - currentPixelRatio) >= .025) {
+      currentPixelRatio = nextRatio;
+      renderer.setPixelRatio(currentPixelRatio);
+      renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+    }
+    frameSamples = 0;
+  }
+
+  // Keep frames flowing only during camera easing, inertia or auto-rotation.
+  if (cameraTween || autoRotate || now - lastInteractionAt < 260) requestRender();
 }
-requestAnimationFrame(animate);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (renderRequestId) cancelAnimationFrame(renderRequestId);
+    renderRequestId = 0;
+    lastFrameAt = 0;
+  } else {
+    lastFrameAt = 0;
+    requestRender();
+  }
+});
+requestRender();
 
 window.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) &&
