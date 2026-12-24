@@ -6,7 +6,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#101820');scene.fog=new THREE.Fog('#101820',55,115);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,180);
-const target=new THREE.Vector3(0,1.1,0);let theta=.12,phi=.92,radius=39;
+const target=new THREE.Vector3(0,1.1,0);let theta=.12,phi=.92,radius=31;
 function placeCamera(){camera.position.set(radius*Math.sin(theta)*Math.sin(phi),target.y+radius*Math.cos(phi),radius*Math.cos(theta)*Math.sin(phi));camera.lookAt(target)}placeCamera();
 scene.add(new THREE.HemisphereLight('#fff0d6','#35434b',2.05));
 const sun=new THREE.DirectionalLight('#ffe0ac',3.1);sun.position.set(-15,28,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
@@ -192,13 +192,14 @@ for(const x of [-.78,.78])box(world,.045,.62,.06,gold,x,1.6,7.12,false,false);
 const lobbyGlow=new THREE.PointLight('#ffc879',1.6,10);lobbyGlow.position.set(0,3.6,-3.4);scene.add(lobbyGlow);
 
 // Drag to orbit; wheel to zoom.
-let drag=false,lx=0,ly=0;
-canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;theta-=dx*.005;phi=Math.max(.35,Math.min(1.35,phi+dy*.004));placeCamera()});
-canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+const activePointers=new Map();let drag=false,lx=0,ly=0,pinchDistance=0;
+canvas.addEventListener('pointerdown',e=>{activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);if(activePointers.size===1){drag=true;lx=e.clientX;ly=e.clientY}else if(activePointers.size===2){drag=false;const p=[...activePointers.values()];pinchDistance=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
+canvas.addEventListener('pointermove',e=>{if(!activePointers.has(e.pointerId))return;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size===2){const p=[...activePointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);radius=Math.max(23,Math.min(60,radius-(d-pinchDistance)*.045));pinchDistance=d;placeCamera();return}if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;theta-=dx*.005;phi=Math.max(.35,Math.min(1.35,phi+dy*.004));placeCamera()});
+function releasePointer(e){activePointers.delete(e.pointerId);if(activePointers.size===1){const p=[...activePointers.values()][0];lx=p.x;ly=p.y;drag=true}else drag=false}
+canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',releasePointer);
 canvas.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(23,Math.min(60,radius+e.deltaY*.025));placeCamera()},{passive:false});
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);
-document.querySelector('#reset-view').addEventListener('click',()=>{theta=.12;phi=.92;radius=39;placeCamera()});
+document.querySelector('#reset-view').addEventListener('click',()=>{theta=.12;phi=.92;radius=31;placeCamera()});
 document.querySelector('#top-view').addEventListener('click',()=>{theta=0;phi=.18;radius=42;placeCamera()});
-document.querySelector('#front-view').addEventListener('click',()=>{theta=0;phi=1.24;radius=40;placeCamera()});
+document.querySelector('#front-view').addEventListener('click',()=>{theta=0;phi=1.24;radius=33;placeCamera()});
 function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
