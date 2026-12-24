@@ -23,20 +23,26 @@ jobs:
       - name: Validate ES module syntax
         run: |
           node --check --input-type=module < src/main.js
+          node --check --input-type=module < src/office-scene.js
           node --check --input-type=module < src/vendor/OrbitControls.js
       - name: Verify required assets
         run: |
           test -s index.html
           test -s src/styles.css
           test -s src/main.js
+          test -s src/office-scene.js
           test -s src/vendor/three.module.js
           grep -q 'orientation:portrait' src/styles.css
           grep -q 'officeCanvas' index.html
           grep -q 'fpsStatus' index.html
           ! grep -q 'brand-overlay' index.html
           ! grep -q 'bottom-dock' index.html
-          grep -q 'id:"idea"' src/main.js
-          grep -q 'id:"website"' src/main.js
+          grep -q 'id:"idea"' src/office-scene.js
+          grep -q 'id:"website"' src/office-scene.js
+          grep -q 'function buildOffice' src/office-scene.js
+          grep -q 'function brandTexture' src/office-scene.js
+          grep -q 'AVP OFFICE PRO' src/office-scene.js
+          grep -q 'buildOffice' src/main.js
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
