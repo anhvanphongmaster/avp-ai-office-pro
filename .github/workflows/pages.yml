@@ -22,8 +22,8 @@ jobs:
           node-version: 22
       - name: Validate JavaScript syntax
         run: |
-          node --check src/main.js
-          node --check src/vendor/OrbitControls.js
+          node --check --input-type=module < src/main.js
+          node --check --input-type=module < src/vendor/OrbitControls.js
       - name: Verify required assets
         run: |
           test -s index.html
@@ -38,7 +38,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
     steps:
