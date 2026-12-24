@@ -3,11 +3,20 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
 const canvas=document.querySelector("#view3d"),sceneBox=document.querySelector("#scene");
 const loading=document.querySelector("#loading"),error=document.querySelector("#error");
+function showFatalError(reason){
+  if(!error)return;
+  error.hidden=false;
+  const message=error.querySelector("span");
+  if(message)message.textContent="Chi tiết kỹ thuật: "+String(reason||"Không xác định");
+  if(loading)loading.classList.add("done");
+}
+window.addEventListener("error",event=>showFatalError(event.message||event.error||"JavaScript error"));
+window.addEventListener("unhandledrejection",event=>showFatalError(event.reason||"Module initialization failed"));
 const scene=new THREE.Scene();scene.background=new THREE.Color("#aebbc1");scene.fog=new THREE.Fog("#aebbc1",42,85);
 const camera=new THREE.PerspectiveCamera(36,1,.1,180);camera.position.set(25,27,32);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-const orbit=new OrbitControls(camera,canvas);orbit.enableDamping=true;orbit.dampingFactor=.065;orbit.minDistance=18;orbit.maxDistance=58;orbit.maxPolarAngle=Math.PI*.47;orbit.minPolarAngle=Math.PI*.19;orbit.target.set(0,.5,0);orbit.update();
+const orbit=new OrbitControls(camera,canvas);orbit.enableDamping=true;orbit.dampingFactor=.065;orbit.enablePan=false;orbit.enableZoom=true;orbit.minDistance=15;orbit.maxDistance=64;orbit.maxPolarAngle=Math.PI*.47;orbit.minPolarAngle=Math.PI*.19;orbit.target.set(0,.5,0);orbit.update();
 scene.add(new THREE.HemisphereLight(0xe8f0f2,0x647078,2.05));
 const sun=new THREE.DirectionalLight(0xffe2b7,3.1);sun.position.set(-17,27,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-26;sun.shadow.camera.right=26;sun.shadow.camera.top=26;sun.shadow.camera.bottom=-26;sun.shadow.bias=-.00025;scene.add(sun);
 const fill=new THREE.DirectionalLight(0xc5def0,1.35);fill.position.set(20,15,-18);scene.add(fill);
@@ -53,20 +62,86 @@ function boundary(o){const left=o===1,x0=left?-13.35:2.55,x1=left?-2.55:13.35; i
 function addRoom(r){const g=new THREE.Group();world.add(g);g.name=r.id;const f=box(g,r.x,.035,r.z,3.55,.13,5.88,r.o===1?M.f1:M.f2);f.userData.room=r;roomFloors.push(f);box(g,r.x-1.76,.12,r.z,.035,.025,5.88,r.o===1?M.amber:M.blue,{castShadow:false});box(g,r.x+1.76,.12,r.z,.035,.025,5.88,r.o===1?M.amber:M.blue,{castShadow:false});furnish(g,r);const l=sprite(g,r.n,r.s,r.o===1?"#e0b57f":"#8fc2e8");l.position.set(r.x,2.85,r.z-2.12);g.traverse(v=>{if(v.isMesh)v.userData.room=r})}
 function build(){box(world,0,-.43,0,29.2,.72,14.5,M.slab);box(world,0,-.045,0,4.5,.12,13.15,M.f2);box(world,-8,-.045,0,11.2,.12,13.15,M.f1);box(world,8,-.045,0,11.2,.12,13.15,M.f2);for(let z=-5.5;z<=5.5;z+=1.1)box(world,0,.03,z,3.65,.018,.025,material("#98a5a2"),{castShadow:false});boundary(1);boundary(2);R.forEach(addRoom);box(world,0,.28,6.95,4.65,.55,.18,M.dark);box(world,0,.28,-6.95,4.65,.55,.18,M.dark);sofa(world,0,.7,"#7b8985");sofa(world,0,-1.15,"#a0a49a");cyl(world,0,.38,-.2,.62,.62,.18,M.wood2,28);plant(world,-1.55,-5.85,.84);plant(world,1.55,-5.85,.84);const sign3=sprite(world,"AVP OFFICE CAMPUS","CREATIVE + OPERATIONS","#ead1a9");sign3.position.set(0,2.65,6.95);sign3.scale.set(4.8,1.05,1);for(let i=0;i<7;i++){const x=-13.5+i*4.5;box(world,x,-.03,7.55,2.8,.07,.55,material("#74836e"));plant(world,x,7.5,.55);box(world,x,-.03,-7.55,2.8,.07,.55,material("#74836e"))}}
 build();const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),material("#aab5b4",.95));ground.rotation.x=-Math.PI/2;ground.position.y=-.84;ground.receiveShadow=true;scene.add(ground);
-function focusOffice(v,move=true){document.querySelectorAll(".office-nav button").forEach(b=>b.classList.toggle("active",b.dataset.office===v));document.querySelector("#mode").textContent=v==="all"?"OVERVIEW MODE":"OFFICE "+v+" MODE";const x=v==="1"?-8:v==="2"?8:0;if(move)cameraMotion={from:camera.position.clone(),to:v==="all"?new THREE.Vector3(25,27,32):new THREE.Vector3(x+(v==="1"?-15:15),21,25),fromTarget:orbit.target.clone(),toTarget:new THREE.Vector3(x,.45,0),start:performance.now(),duration:900}}
-function showRoom(r){document.querySelector("#detail").classList.remove("closed");document.querySelector("#kind").textContent="VĂN PHÒNG "+(r.o===1?"01 · CREATIVE":"02 · OPERATIONS");document.querySelector("#roomTitle").textContent=r.n;document.querySelector("#description").textContent=r.d;document.querySelector("#team").textContent=r.t;document.querySelector("#output").textContent=r.out;document.querySelector("#chips").innerHTML="<span>"+r.task+"</span><span>ROOM "+r.o+"</span>";focusOffice(String(r.o),false)}
-document.querySelectorAll(".office-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelector("#detail").classList.add("closed");focusOffice(b.dataset.office)}));
-document.querySelector("#closeDetail").addEventListener("click",()=>document.querySelector("#detail").classList.add("closed"));
+function renderRoomDirectory(filter="all"){
+  const list=document.querySelector("#roomList");
+  const visible=R.filter(room=>filter==="all"||String(room.o)===filter);
+  document.querySelector("#roomCount").textContent=String(visible.length).padStart(2,"0");
+  list.innerHTML=visible.map((room,index)=>'<button type="button" class="room-link" data-room="'+room.id+'" data-office="'+room.o+'"><span class="room-link-number">'+String(index+1).padStart(2,"0")+'</span><span class="room-link-copy"><b>'+room.n+'</b><small>'+(room.o===1?"CREATIVE STUDIO":"OPERATIONS CENTER")+'</small></span></button>').join("");
+}
+function focusOffice(v,move=true){
+  document.querySelectorAll(".office-option").forEach(b=>b.classList.toggle("active",b.dataset.office===v));
+  document.querySelector("#mode").innerHTML=(v==="all"?"OVERVIEW":("OFFICE 0"+v))+" <span>•</span> ISOMETRIC";
+  document.querySelector("#stageSelection").textContent=v==="all"?"ALL AREAS":(v==="1"?"CREATIVE STUDIO":"OPERATIONS CENTER");
+  renderRoomDirectory(v);
+  const x=v==="1"?-8:v==="2"?8:0;
+  if(move)cameraMotion={from:camera.position.clone(),to:v==="all"?new THREE.Vector3(25,27,32):new THREE.Vector3(x+(v==="1"?-15:15),21,25),fromTarget:orbit.target.clone(),toTarget:new THREE.Vector3(x,.45,0),start:performance.now(),duration:900};
+}
+function resetInspector(){
+  document.querySelector("#kind").textContent="CAMPUS OVERVIEW";
+  document.querySelector("#detailIcon").textContent="⌂";
+  document.querySelector("#roomTitle").textContent="Không gian làm việc";
+  document.querySelector("#description").textContent="Hai văn phòng được bố trí trong cùng một tòa nhà, mỗi bên có nhiệm vụ và quy trình chuyên trách.";
+  document.querySelector("#team").textContent="Creative & Operations";
+  document.querySelector("#output").textContent="Sản xuất nội dung & vận hành hệ thống";
+  document.querySelector("#chips").innerHTML="<span>12 khu vực chức năng</span><span>2 văn phòng độc lập</span>";
+  document.querySelectorAll(".room-link").forEach(b=>b.classList.remove("active"));
+}
+
+function showRoom(r){
+  document.querySelector("#kind").textContent="VĂN PHÒNG 0"+r.o+(r.o===1?" · CREATIVE":" · OPERATIONS");
+  document.querySelector("#detailIcon").textContent=r.o===1?"✦":"◈";
+  document.querySelector("#roomTitle").textContent=r.n;
+  document.querySelector("#description").textContent=r.d;
+  document.querySelector("#team").textContent=r.t;
+  document.querySelector("#output").textContent=r.out;
+  document.querySelector("#chips").innerHTML="<span>"+r.task+"</span><span>ROOM 0"+r.o+"</span>";
+  focusOffice(String(r.o),false);
+  document.querySelectorAll(".room-link").forEach(b=>b.classList.toggle("active",b.dataset.room===r.id));
+  cameraMotion={from:camera.position.clone(),to:new THREE.Vector3(r.x+(r.o===1?7:-7),10.5,r.z+12),fromTarget:orbit.target.clone(),toTarget:new THREE.Vector3(r.x,.45,r.z),start:performance.now(),duration:750};
+}
+document.querySelector("#roomList").addEventListener("click",event=>{
+  const button=event.target.closest("[data-room]");
+  if(!button)return;
+  const room=R.find(item=>item.id===button.dataset.room);
+  if(room)showRoom(room);
+});
+
+document.querySelectorAll(".office-option").forEach(b=>b.addEventListener("click",()=>{resetInspector();focusOffice(b.dataset.office)}));
+
 document.querySelector("#toggleLabels").addEventListener("click",()=>{labelsOn=!labelsOn;labels.forEach(l=>l.visible=labelsOn);document.querySelector("#toggleLabels").classList.toggle("selected",!labelsOn)});
-document.querySelector("#reset").addEventListener("click",()=>{document.querySelector("#detail").classList.add("closed");focusOffice("all")});
-function zoom(k){camera.position.copy(orbit.target.clone().add(camera.position.clone().sub(orbit.target).multiplyScalar(k)))}document.querySelector("#plus").addEventListener("click",()=>zoom(.86));document.querySelector("#minus").addEventListener("click",()=>zoom(1.16));
+document.querySelector("#reset").addEventListener("click",()=>{resetInspector();focusOffice("all")});
+function zoomCamera(factor){
+  const offset=camera.position.clone().sub(orbit.target);
+  const distance=THREE.MathUtils.clamp(offset.length()*factor,orbit.minDistance,orbit.maxDistance);
+  offset.setLength(distance);
+  camera.position.copy(orbit.target.clone().add(offset));
+}
+document.querySelector("#plus").addEventListener("click",()=>zoomCamera(.86));
+document.querySelector("#minus").addEventListener("click",()=>zoomCamera(1.16));
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
 canvas.addEventListener("pointerdown",e=>down={x:e.clientX,y:e.clientY});
 canvas.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){down=null;return}down=null;const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(world.children,true).find(h=>h.object.userData.room);if(hit)showRoom(hit.object.userData.room)});
 canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);canvas.style.cursor=ray.intersectObjects(roomFloors,false).length?"pointer":"grab"});
 document.querySelector("#error").hidden=true;
+renderRoomDirectory("all");
 function resize(){const w=sceneBox.clientWidth,h=sceneBox.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(sceneBox);resize();
 function animate(now){requestAnimationFrame(animate);if(cameraMotion){const t=Math.min(1,(now-cameraMotion.start)/cameraMotion.duration),e=t*t*(3-2*t);camera.position.lerpVectors(cameraMotion.from,cameraMotion.to,e);orbit.target.lerpVectors(cameraMotion.fromTarget,cameraMotion.toTarget,e);if(t>=1)cameraMotion=null}orbit.update();renderer.render(scene,camera)}requestAnimationFrame(animate);
-window.addEventListener("error",e=>{error.hidden=false;const msg=error.querySelector("span");if(msg)msg.textContent="Chi tiết kỹ thuật: "+(e.message||"Không xác định");loading.classList.add("done")});
-window.addEventListener("unhandledrejection",e=>{error.hidden=false;const msg=error.querySelector("span");if(msg)msg.textContent="Chi tiết kỹ thuật: "+String(e.reason||"Không xác định");loading.classList.add("done")});
+// Browser zoom is disabled globally. Camera zoom remains available only through
+// OrbitControls on the 3D canvas and the explicit camera controls.
+window.addEventListener("keydown",event=>{
+  const modifier=event.ctrlKey||event.metaKey;
+  const zoomKeys=["+","=","-","_","0"];
+  if(modifier&&(zoomKeys.includes(event.key)||["NumpadAdd","NumpadSubtract","Numpad0"].includes(event.code))){
+    event.preventDefault();event.stopPropagation();
+  }
+},true);
+window.addEventListener("wheel",event=>{
+  if(event.ctrlKey||event.metaKey)event.preventDefault();
+},{capture:true,passive:false});
+["gesturestart","gesturechange","gestureend"].forEach(type=>{
+  window.addEventListener(type,event=>event.preventDefault(),{passive:false});
+});
+document.addEventListener("touchmove",event=>{
+  if(event.touches&&event.touches.length>1&&!canvas.contains(event.target))event.preventDefault();
+},{passive:false});
 setTimeout(()=>loading.classList.add("done"),700);

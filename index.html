@@ -1,17 +1,130 @@
 <!doctype html>
-<html lang="vi"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101b25">
-<meta name="description" content="AVP Office Campus — hai văn phòng 3D cho sáng tạo nội dung và quản trị vận hành.">
-<title>AVP OFFICE CAMPUS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./src/styles.css?v=20261225-2">
-</head><body><main class="app"><div class="scene" id="scene">
-<canvas id="view3d" aria-label="Mô hình tòa nhà văn phòng 3D tương tác"></canvas><div class="vignette"></div>
-<header class="topbar"><a class="brand" href="#"><span class="brand-icon">A</span><span><b>AVP OFFICE</b><small>CREATIVE + OPERATIONS CAMPUS</small></span></a><div class="top-status"><i></i>3D CAMPUS <em></em> INTERACTIVE VIEW</div><div class="tools"><button id="toggleLabels" title="Ẩn hiện nhãn phòng">⌗ <b>Nhãn phòng</b></button><button id="reset" title="Đặt lại góc nhìn">↺ <b>Góc nhìn</b></button></div></header>
-<div class="headline"><small>TÒA NHÀ VĂN PHÒNG ĐỘC LẬP</small><h1>Two Offices<span>.</span></h1><p>Một không gian chung. Hai bộ phận chuyên trách.</p></div>
-<nav class="office-nav"><button class="active" data-office="all"><strong>00</strong><span><b>Toàn cảnh</b><small>Toàn bộ tòa nhà</small></span></button><button data-office="1"><strong class="gold">01</strong><span><b>Creative Studio</b><small>Sáng tạo & sản xuất</small></span></button><button data-office="2"><strong class="cyan">02</strong><span><b>Operations Center</b><small>Quản trị & chăm sóc</small></span></button></nav>
-<aside id="detail" class="detail"><div class="detail-head"><small id="kind">CAMPUS OVERVIEW</small><button id="closeDetail" aria-label="Đóng">×</button></div><h2 id="roomTitle">Chọn một khu vực</h2><p id="description">Nhấp vào từng phòng trong mô hình 3D để xem chức năng và đầu ra công việc.</p><div class="rule"></div><div class="meta"><span>NHÓM PHỤ TRÁCH</span><b id="team">Hai văn phòng</b></div><div class="meta"><span>ĐẦU RA CHÍNH</span><b id="output">Quy trình vận hành riêng</b></div><div class="chips" id="chips"><span>12 khu vực chức năng</span><span>3D interactive</span></div></aside>
-<div class="controls"><span><kbd>DRAG</kbd> Xoay <kbd>SCROLL</kbd> Thu phóng <kbd>CLICK</kbd> Chọn phòng</span><div><button id="minus">−</button><button id="plus">+</button></div></div>
-<footer><b>AVP OFFICE CAMPUS</b><span>3D SPATIAL FOUNDATION</span><span id="mode">OVERVIEW MODE</span></footer>
-<div class="loading" id="loading"><i></i><span>ĐANG DỰNG KHÔNG GIAN 3D</span></div><div class="error" id="error" hidden><b>Không thể tải mô hình 3D</b><span>Kiểm tra kết nối mạng rồi tải lại trang.</span><button onclick="location.reload()">Thử lại</button></div>
-</div></main><script type="module" src="./src/main.js?v=20261225-2"></script></body></html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#edf0ec">
+  <meta name="description" content="AVP Office Campus — không gian 3D tương tác gồm Creative Studio và Operations Center.">
+  <title>AVP OFFICE CAMPUS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles.css?v=20261225-3">
+</head>
+<body>
+  <div class="portrait-lock" role="status" aria-live="polite">
+    <div class="rotate-mark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" width="66" height="66" fill="none">
+        <rect x="25" y="14" width="50" height="72" rx="8" stroke="currentColor" stroke-width="4"/>
+        <path d="M42 22h16M45 77h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <path d="M12 48a38 38 0 0 1 66-25M88 52a38 38 0 0 1-66 25" stroke="#c18b50" stroke-width="4" stroke-linecap="round"/>
+        <path d="m68 17 12 5-2-13M32 83l-12-5 2 13" stroke="#c18b50" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="portrait-eyebrow">AVP OFFICE CAMPUS</span>
+    <h1>Hãy xoay ngang thiết bị</h1>
+    <p>Không gian văn phòng 3D được thiết kế cho màn hình desktop. Xoay điện thoại sang ngang để tiếp tục.</p>
+    <span class="portrait-note">LANDSCAPE VIEW REQUIRED</span>
+  </div>
+
+  <main class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="#" aria-label="AVP Office Campus">
+        <span class="brand-symbol">A<span></span></span>
+        <span class="brand-wordmark"><strong>AVP OFFICE</strong><small>OFFICE CAMPUS</small></span>
+      </a>
+      <div class="header-context">
+        <span class="context-kicker">WORKSPACE</span>
+        <span class="context-path">Office Campus <i>/</i> <b>3D Environment</b></span>
+      </div>
+      <div class="header-actions">
+        <span class="render-state"><i></i><span>3D SCENE</span></span>
+        <button class="header-button" id="toggleLabels" title="Ẩn hoặc hiện nhãn phòng"><span class="button-icon">⌗</span><b>Nhãn phòng</b></button>
+        <button class="header-button reset-button" id="reset" title="Đưa camera về toàn cảnh"><span class="button-icon">↺</span><b>Toàn cảnh</b></button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-heading">
+          <span class="section-kicker">CAMPUS NAVIGATION</span>
+          <span class="sidebar-caption">Không gian làm việc</span>
+        </div>
+
+        <div class="office-switcher">
+          <button class="office-option active" data-office="all" type="button">
+            <span class="office-index neutral">00</span>
+            <span class="office-option-copy"><strong>Toàn bộ tòa nhà</strong><small>Campus overview</small></span>
+            <span class="option-arrow">↗</span>
+          </button>
+          <button class="office-option" data-office="1" type="button">
+            <span class="office-index amber">01</span>
+            <span class="office-option-copy"><strong>Creative Studio</strong><small>Sáng tạo & sản xuất nội dung</small></span>
+            <span class="option-arrow">↗</span>
+          </button>
+          <button class="office-option" data-office="2" type="button">
+            <span class="office-index blue">02</span>
+            <span class="office-option-copy"><strong>Operations Center</strong><small>Quản trị & chăm sóc khách hàng</small></span>
+            <span class="option-arrow">↗</span>
+          </button>
+        </div>
+
+        <div class="directory-heading">
+          <div><span class="section-kicker">ROOM DIRECTORY</span><strong>Khu vực chức năng</strong></div>
+          <span class="room-count" id="roomCount">12</span>
+        </div>
+        <div class="room-list" id="roomList" aria-label="Danh sách phòng chức năng"></div>
+
+        <div class="sidebar-foot">
+          <div class="building-mark">⌂</div>
+          <div><strong>AVP Campus</strong><small>2 văn phòng · 12 khu vực</small></div>
+          <span class="foot-status">CONCEPT</span>
+        </div>
+      </aside>
+
+      <section class="scene-stage" id="scene" aria-label="Không gian 3D">
+        <canvas id="view3d" aria-label="Mô hình tòa nhà văn phòng 3D tương tác"></canvas>
+        <div class="scene-overlay"></div>
+        <div class="stage-topline">
+          <div class="stage-title"><span class="stage-live"></span><div><strong>Không gian 3D</strong><small>INTERACTIVE CAMPUS MODEL</small></div></div>
+          <div class="stage-mode" id="mode">OVERVIEW <span>•</span> ISOMETRIC</div>
+        </div>
+        <div class="camera-dock">
+          <div class="camera-hint"><span class="mouse-symbol">↔</span><span>Kéo để xoay <i></i> Cuộn để zoom</span></div>
+          <div class="camera-actions">
+            <span class="zoom-label">CAMERA ZOOM</span>
+            <button id="minus" type="button" aria-label="Thu nhỏ mô hình">−</button>
+            <button id="plus" type="button" aria-label="Phóng to mô hình">+</button>
+          </div>
+        </div>
+        <div class="stage-footer"><span>AVP OFFICE CAMPUS</span><span>3D SPATIAL VIEW <i></i> <b id="stageSelection">ALL AREAS</b></span></div>
+        <div class="loading" id="loading"><span class="loading-ring"></span><b>ĐANG KHỞI TẠO KHÔNG GIAN 3D</b><small>PREPARING OFFICE ENVIRONMENT</small></div>
+        <div class="error" id="error" hidden><b>Không thể khởi tạo mô hình 3D</b><span>Kiểm tra WebGL hoặc tải lại trang.</span><button onclick="location.reload()">Thử lại</button></div>
+      </section>
+
+      <aside class="inspector" id="detail" aria-live="polite">
+        <div class="inspector-heading">
+          <div><span class="section-kicker">SPACE INSPECTOR</span><strong>Thông tin khu vực</strong></div>
+          <span class="inspector-mark">01 / 02</span>
+        </div>
+        <div class="inspector-content">
+          <div class="inspector-icon" id="detailIcon">⌂</div>
+          <span class="detail-kind" id="kind">CAMPUS OVERVIEW</span>
+          <h1 id="roomTitle">Không gian làm việc</h1>
+          <p class="detail-description" id="description">Hai văn phòng được bố trí trong cùng một tòa nhà, mỗi bên có nhiệm vụ và quy trình chuyên trách.</p>
+          <div class="inspector-rule"></div>
+          <div class="info-block"><span>NHÓM PHỤ TRÁCH</span><strong id="team">Creative & Operations</strong></div>
+          <div class="info-block"><span>ĐẦU RA CHÍNH</span><strong id="output">Sản xuất nội dung & vận hành hệ thống</strong></div>
+          <div class="detail-capabilities" id="chips"><span>12 khu vực chức năng</span><span>2 văn phòng độc lập</span></div>
+        </div>
+        <div class="inspector-bottom">
+          <div class="legend-row"><span class="legend-dot amber-dot"></span><span>01 · Creative Studio</span></div>
+          <div class="legend-row"><span class="legend-dot blue-dot"></span><span>02 · Operations Center</span></div>
+          <div class="inspector-note"><span class="note-icon">i</span><span>Chọn phòng trên mô hình 3D hoặc danh sách bên trái để xem chi tiết.</span></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="./src/main.js?v=20261225-3"></script>
+</body>
+</html>
