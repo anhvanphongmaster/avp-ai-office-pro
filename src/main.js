@@ -48,6 +48,76 @@ sign(world,'VĂN PHÒNG 1','CREATIVE STUDIO',-8.7,4.35,-7.1,7,1.55);
 sign(world,'VĂN PHÒNG 2','OPERATIONS CENTER',8.7,4.35,-7.1,7,1.55);
 const planter=new THREE.MeshStandardMaterial({color:'#25332d',roughness:.92});
 for(const x of [-12,-8,-4,4,8,12]){box(world,.9,.42,.9,planter,x,.38,8.2,false,true);const soil=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.12,20),new THREE.MeshStandardMaterial({color:'#382b1f'}));soil.position.set(x,.65,8.2);world.add(soil)}
+
+// PHASE 2 — six workstations arranged in two wings, matching the reference image.
+const deskTop=new THREE.MeshStandardMaterial({color:'#d6b98b',roughness:.58});
+const deskEdge=new THREE.MeshStandardMaterial({color:'#9b784e',roughness:.62});
+const chairMat=new THREE.MeshStandardMaterial({color:'#171c20',roughness:.7});
+const metal=new THREE.MeshStandardMaterial({color:'#4d5559',metalness:.72,roughness:.34});
+function screenMap(title,index){
+ const c=document.createElement('canvas');c.width=512;c.height=320;const g=c.getContext('2d');
+ const grad=g.createLinearGradient(0,0,512,320);grad.addColorStop(0,'#152c3a');grad.addColorStop(1,'#07131d');g.fillStyle=grad;g.fillRect(0,0,512,320);
+ g.fillStyle='#d9b978';g.fillRect(0,0,512,24);g.fillStyle='#263d4b';g.fillRect(13,42,135,260);g.fillRect(160,42,338,110);g.fillRect(160,164,160,138);g.fillRect(332,164,166,138);
+ g.fillStyle='#f6e5c5';g.font='bold 21px Arial';g.fillText(title,22,19);
+ for(let n=0;n<6;n++){g.fillStyle=n%2?'#406b78':'#8cb7b8';g.fillRect(25,60+n*34,75+((index+n)%3)*13,12)}
+ g.strokeStyle='#79c0c7';g.lineWidth=4;g.beginPath();g.moveTo(175,126);for(let n=0;n<7;n++)g.lineTo(180+n*45,105+Math.sin(n+index)*27);g.stroke();
+ for(let n=0;n<4;n++){g.fillStyle=['#d5a45c','#69a9ab','#8294b1','#b6c8b2'][n];g.fillRect(175+n*36,270-(n*29),19,30+n*29)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function monitor(x,z,title,index){
+ box(world,.94,.67,.105,M.dark,x,1.34,z,false,false);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(.83,.55),new THREE.MeshBasicMaterial({map:screenMap(title,index)}));face.position.set(x,1.34,z+.057);world.add(face);
+ box(world,.09,.22,.11,metal,x,1.0,z,false,false);box(world,.42,.055,.28,metal,x,.88,z+.01,false,false);
+}
+function chair(x,z){
+ box(world,.78,.16,.72,chairMat,x,.72,z);
+ box(world,.78,.82,.16,chairMat,x,1.15,z+.28);
+ box(world,.12,.48,.14,metal,x,.39,z);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.1,14),metal);hub.position.set(x,.24,z);world.add(hub);
+ for(let a=0;a<5;a++){const angle=a*Math.PI*2/5,dx=Math.cos(angle)*.39,dz=Math.sin(angle)*.39;const leg=box(world,.42,.055,.065,metal,x+dx/2,.2,z+dz/2);leg.rotation.y=-angle;const wheel=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),chairMat);wheel.position.set(x+dx,.12,z+dz);world.add(wheel)}
+}
+function workstation(zone){
+ const x=zone.side*8.65,z=zone.row*4.35;
+ box(world,7.25,.14,1.28,deskTop,x,.91,z);
+ box(world,7.3,.07,1.32,deskEdge,x,.82,z);
+ for(const dx of [-3.18,3.18])for(const dz of [-.45,.45])box(world,.12,.78,.12,metal,x+dx,.42,z+dz,false,true);
+ zone.screens.forEach((offset,i)=>monitor(x+offset,z-.35,zone.screenTitle,i+zone.row*3+(zone.side>0?8:0)));
+ // Keyboard / mouse details at each active work position.
+ for(const dx of [-1.8,1.8]){
+  box(world,.72,.035,.28,M.dark,x+dx,.995,z+.34,false,false);
+  const mouse=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),chairMat);mouse.scale.set(1,.35,1.35);mouse.position.set(x+dx+.48,1.0,z+.32);world.add(mouse);
+  chair(x+dx,z+1.28);
+ }
+ const tag=sign(world,zone.label,'',x,2.55,z+.05,3.45,.72);tag.position.z=z+.72;
+ zone.group=tag;
+}
+const zones=[
+ {side:-1,row:-1,label:'Ý TƯỞNG',screenTitle:'IDEA STUDIO',screens:[-2.55,-1.7,1.7,2.55]},
+ {side:-1,row:0,label:'NỘI DUNG',screenTitle:'CONTENT DESK',screens:[-1.65,1.65]},
+ {side:-1,row:1,label:'SẢN XUẤT VIDEO',screenTitle:'VIDEO EDIT',screens:[-2.8,-1.4,0,1.4,2.8]},
+ {side:1,row:-1,label:'QUẢN TRỊ WEBSITE',screenTitle:'WEB ADMIN',screens:[-2.8,-1.4,0,1.4,2.8]},
+ {side:1,row:0,label:'KÊNH LIÊN HỆ',screenTitle:'CHANNELS',screens:[]},
+ {side:1,row:1,label:'CHĂM SÓC KHÁCH HÀNG',screenTitle:'CUSTOMER CARE',screens:[-2.45,-1.25,1.25,2.45]}
+];
+zones.forEach(workstation);
+// The contact hub uses four service tiles instead of desktop monitors, as in the reference.
+const channelX=8.65,channelZ=0;
+function iconTile(x,z,label,bg,fg='#fff'){const c=document.createElement('canvas');c.width=220;c.height=220;const g=c.getContext('2d');g.fillStyle=bg;g.beginPath();g.roundRect(10,10,200,200,38);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font='bold 90px Arial';g.fillText(label,110,112);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(.62,.62),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));m.position.set(x,1.85,z);world.add(m)}
+[['M','#db5547'],['Z','#2478ce'],['f','#2865b9'],['♪','#111820']].forEach((a,i)=>iconTile(channelX-1.55+i*1.03,channelZ-.31,a[0],a[1]));
+// Video-production green screen, tripod and camera on the outer left side of the video desk.
+box(world,.12,2.42,.1,M.frame,-12.25,1.55,4.0,false,false);
+box(world,1.55,2.3,.08,new THREE.MeshStandardMaterial({color:'#28a34d',roughness:.5,emissive:'#0b4018',emissiveIntensity:.25}),-12.25,1.58,4.0,false,false);
+const camBody=box(world,.55,.38,.42,M.dark,-12.15,1.7,5.15);
+const lens=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.32,18),metal);lens.rotation.x=Math.PI/2;lens.position.set(-12.15,1.7,5.52);world.add(lens);
+for(let a=0;a<3;a++){const ang=a*Math.PI*2/3,leg=box(world,.07,1.45,.07,metal,-12.15+Math.cos(ang)*.45,.78,5.15+Math.sin(ang)*.45);leg.rotation.z=Math.cos(ang)*-.3;leg.rotation.x=Math.sin(ang)*.3}
+// Rear shelving units behind left and right wings, with book spines.
+function bookshelf(x){
+ box(world,3.1,2.55,.35,M.wood2,x,1.45,-7.05);
+ for(const y of [.35,1.15,1.95,2.55])box(world,3.1,.09,.48,deskEdge,x,y,-6.78);
+ for(let s=0;s<2;s++)for(let n=0;n<9;n++){const h=.35+(n%3)*.12;box(world,.12,h,.24,new THREE.MeshStandardMaterial({color:['#7a4934','#b18b54','#40565b','#8b7770'][ (n+s)%4],roughness:.85}),x-1.35+n*.32,.4+h/2+s*1.05,-6.8,false,false)}
+}
+bookshelf(-8.9);bookshelf(8.9);
+
 // Drag to orbit; wheel to zoom.
 let drag=false,lx=0,ly=0;
 canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)});
