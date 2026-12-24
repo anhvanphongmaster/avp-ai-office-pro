@@ -422,6 +422,46 @@ function plant(parent, x, z, scale = 1, variant = 0) {
   }
 }
 function makePlant(parent, x, z, scale = 1) { plant(parent, x, z, scale, 1); }
+function makePerson(parent, x, z, shirtColor = "#748c91", rotation = 0) {
+  const person = new THREE.Group();
+  person.position.set(x, 0, z);
+  person.rotation.y = rotation;
+  parent.add(person);
+
+  const shirt = material(shirtColor, 0.88);
+  const trousers = material("#303b43", 0.9);
+  const skin = material("#c99e7d", 0.92);
+  const hair = material("#292b2b", 0.94);
+  const shoes = material("#20282d", 0.82);
+
+  // Legs and shoes
+  between(person, [-0.105, 0.78, 0], [-0.13, 0.16, 0.015], 0.085, trousers, 9);
+  between(person, [0.105, 0.78, 0], [0.13, 0.16, 0.015], 0.085, trousers, 9);
+  box(person, -0.13, 0.105, 0.085, 0.19, 0.12, 0.34, shoes);
+  box(person, 0.13, 0.105, 0.085, 0.19, 0.12, 0.34, shoes);
+
+  // Torso, collar and neck
+  cylinder(person, 0, 1.12, 0, 0.235, 0.19, 0.62, shirt, 12);
+  sphere(person, 0, 1.40, 0, 0.19, shirt, 10);
+  cylinder(person, 0, 1.49, 0, 0.065, 0.065, 0.16, skin, 10);
+  sphere(person, 0, 1.72, 0, 0.19, skin, 14);
+
+  // Hair cap and a small fringe
+  sphere(person, 0, 1.81, -0.018, 0.195, hair, 12);
+  sphere(person, 0, 1.74, 0.135, 0.15, hair, 10);
+  sphere(person, -0.105, 1.69, 0.08, 0.055, hair, 8);
+  sphere(person, 0.105, 1.69, 0.08, 0.055, hair, 8);
+
+  // Arms resting naturally near the desk
+  between(person, [-0.205, 1.34, 0], [-0.31, 1.04, 0.19], 0.075, shirt, 9);
+  between(person, [-0.31, 1.04, 0.19], [-0.24, 0.98, 0.36], 0.052, skin, 9);
+  between(person, [0.205, 1.34, 0], [0.31, 1.04, 0.19], 0.075, shirt, 9);
+  between(person, [0.31, 1.04, 0.19], [0.24, 0.98, 0.36], 0.052, skin, 9);
+  sphere(person, -0.24, 0.98, 0.36, 0.065, skin, 8);
+  sphere(person, 0.24, 0.98, 0.36, 0.065, skin, 8);
+
+  return person;
+}
 function tree(parent, x, z, scale = 1, variant = 0) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
