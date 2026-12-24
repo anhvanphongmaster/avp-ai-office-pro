@@ -48,14 +48,20 @@ scene.background = new THREE.Color("#07131b");
 scene.fog = new THREE.FogExp2("#07131b", 0.0092);
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 220);
 camera.position.set(3.5, 29.5, 45.5);
+const deviceCores = navigator.hardwareConcurrency || 4;
+const deviceMemory = navigator.deviceMemory || 4;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance", stencil: false });
+  renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: deviceCores > 4 && deviceMemory > 4 && window.innerWidth >= 1100,
+    alpha: false,
+    powerPreference: "high-performance",
+    stencil: false
+  });
 } catch (error) {
   showError(error);
   throw error;
 }
-const deviceCores = navigator.hardwareConcurrency || 4;
-const deviceMemory = navigator.deviceMemory || 4;
 const maxQualityPixelRatio = Math.min(
   window.devicePixelRatio || 1,
   (window.innerWidth < 1100 || deviceCores <= 4 || deviceMemory <= 4) ? 1.0 : 1.3
@@ -548,7 +554,7 @@ function buildInstancedTrees() {
       const direction = end.clone().sub(start);
       dummy.position.copy(start).add(end).multiplyScalar(.5);
       dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.clone().normalize());
-      dummy.scale.set(treeSpec.scale, direction.length() / 1.7 * treeSpec.scale, treeSpec.scale);
+      dummy.scale.set(treeSpec.scale, direction.length() / 1.7, treeSpec.scale);
       dummy.updateMatrix();
       branchMesh.setMatrixAt(branchIndex++, dummy.matrix);
     }
