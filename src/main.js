@@ -152,8 +152,35 @@ const zones=[
 zones.forEach(workstation);
 // The contact hub uses four service tiles instead of desktop monitors, as in the reference.
 const channelX=8.65,channelZ=0;
-function iconTile(x,z,label,bg,fg='#fff'){const c=document.createElement('canvas');c.width=220;c.height=220;const g=c.getContext('2d');g.fillStyle=bg;g.beginPath();g.roundRect(10,10,200,200,38);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font='bold 90px Arial';g.fillText(label,110,112);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(.62,.62),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));m.position.set(x,1.85,z);world.add(m)}
-[['M','#db5547'],['Z','#2478ce'],['f','#2865b9'],['♪','#111820']].forEach((a,i)=>iconTile(channelX-1.55+i*1.03,channelZ-.31,a[0],a[1]));
+function iconTile(x,z,kind){
+ const c=document.createElement('canvas');c.width=220;c.height=220;const g=c.getContext('2d');
+ g.fillStyle='#f6f6f2';g.beginPath();g.roundRect(9,9,202,202,36);g.fill();
+ g.strokeStyle='#d4d8d6';g.lineWidth=3;g.stroke();
+ if(kind==='gmail'){
+  g.lineWidth=17;g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle='#4285f4';g.beginPath();g.moveTo(47,157);g.lineTo(47,75);g.lineTo(109,123);g.stroke();
+  g.strokeStyle='#ea4335';g.beginPath();g.moveTo(47,75);g.lineTo(110,123);g.lineTo(173,75);g.stroke();
+  g.strokeStyle='#34a853';g.beginPath();g.moveTo(173,75);g.lineTo(173,157);g.stroke();
+  g.strokeStyle='#fbbc04';g.beginPath();g.moveTo(47,119);g.lineTo(47,157);g.stroke();
+ }else if(kind==='zalo'){
+  g.fillStyle='#0879e8';g.beginPath();g.roundRect(28,47,164,120,35);g.fill();
+  g.beginPath();g.moveTo(70,159);g.lineTo(58,186);g.lineTo(102,164);g.fill();
+  g.fillStyle='#fff';g.font='bold 54px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('Zalo',110,109);
+ }else if(kind==='facebook'){
+  g.fillStyle='#1877f2';g.beginPath();g.roundRect(42,26,136,168,30);g.fill();
+  g.fillStyle='#fff';g.font='bold 166px Arial';g.textAlign='center';g.textBaseline='alphabetic';g.fillText('f',116,170);
+ }else if(kind==='tiktok'){
+  g.fillStyle='#101318';g.beginPath();g.roundRect(12,12,196,196,34);g.fill();
+  g.lineWidth=22;g.lineCap='round';g.strokeStyle='#25f4ee';g.beginPath();g.moveTo(119,48);g.lineTo(119,132);g.quadraticCurveTo(116,173,76,164);g.stroke();
+  g.strokeStyle='#fe2c55';g.beginPath();g.moveTo(137,42);g.lineTo(137,126);g.quadraticCurveTo(134,167,94,158);g.stroke();
+  g.strokeStyle='#fff';g.lineWidth=17;g.beginPath();g.moveTo(128,40);g.lineTo(128,124);g.quadraticCurveTo(125,165,85,156);g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(82,151,19,0,Math.PI*2);g.fill();
+ }
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));
+ m.position.set(x,1.85,z);world.add(m);
+}
+['gmail','zalo','facebook','tiktok'].forEach((kind,i)=>iconTile(channelX-1.55+i*1.03,channelZ-.31,kind));
 // Video-production green screen, tripod and camera on the outer left side of the video desk.
 box(world,.12,2.42,.1,M.frame,-12.25,1.55,4.0,false,false);
 box(world,1.55,2.3,.08,new THREE.MeshStandardMaterial({color:'#28a34d',roughness:.5,emissive:'#0b4018',emissiveIntensity:.25}),-12.25,1.58,4.0,false,false);
