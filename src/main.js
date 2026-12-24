@@ -6,7 +6,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#101820');scene.fog=new THREE.Fog('#101820',55,115);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,180);
-const target=new THREE.Vector3(0,1.1,0);let theta=.12,phi=.92,radius=31;
+const target=new THREE.Vector3(0,1.1,0);let theta=.12,phi=1.03,radius=30;
 function placeCamera(){camera.position.set(radius*Math.sin(theta)*Math.sin(phi),target.y+radius*Math.cos(phi),radius*Math.cos(theta)*Math.sin(phi));camera.lookAt(target)}placeCamera();
 scene.add(new THREE.HemisphereLight('#fff0d6','#35434b',2.05));
 const sun=new THREE.DirectionalLight('#ffe0ac',3.1);sun.position.set(-15,28,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
@@ -223,7 +223,5 @@ function releasePointer(e){activePointers.delete(e.pointerId);if(activePointers.
 canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',releasePointer);
 canvas.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(23,Math.min(60,radius+e.deltaY*.025));placeCamera()},{passive:false});
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);
-document.querySelector('#reset-view').addEventListener('click',()=>{theta=.12;phi=.92;radius=31;placeCamera()});
-document.querySelector('#top-view').addEventListener('click',()=>{theta=0;phi=.18;radius=42;placeCamera()});
-document.querySelector('#front-view').addEventListener('click',()=>{theta=0;phi=1.24;radius=33;placeCamera()});
+
 function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
