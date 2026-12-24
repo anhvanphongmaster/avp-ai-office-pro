@@ -157,6 +157,7 @@ const M = {
   soil: material("#3c4032", 0.98),
   leaf: material("#526f48", 0.86),
   leafLight: material("#78905a", 0.86),
+  instanceLeaf: material("#ffffff", 0.86),
   leafDark: material("#344f3d", 0.88),
   pot: material("#b9b6a7", 0.82),
   gold: material("#d49e57", 0.4, 0.25),
@@ -479,7 +480,7 @@ function plant(parent, x, z, scale = 1, variant = 0) {
     }
     pushLeaf(0, 1.74, 0, .24, 1, 1, 1, M.leaf.color);
   }
-  const foliage = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 6), M.leaf, leaves.length);
+  const foliage = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 6), M.instanceLeaf, leaves.length);
   foliage.castShadow = false;
   foliage.receiveShadow = false;
   const dummy = new THREE.Object3D();
@@ -593,7 +594,7 @@ function buildInstancedTrees() {
   const leavesPerTree = 14;
   const leafMesh = new THREE.InstancedMesh(
     new THREE.SphereGeometry(1, 7, 6),
-    M.leaf,
+    M.instanceLeaf,
     treeSpecs.length * leavesPerTree
   );
   leafMesh.castShadow = false;
@@ -1013,7 +1014,7 @@ function buildInstancedShrubs() {
   if (!shrubSpecs.length) return;
   const mesh = new THREE.InstancedMesh(
     new THREE.SphereGeometry(1, 7, 6),
-    M.leaf,
+    M.instanceLeaf,
     shrubSpecs.length
   );
   const dummy = new THREE.Object3D();
@@ -1260,7 +1261,7 @@ function renderFrame(now) {
   if (now - fpsWindowStart >= 650) {
     const fps = Math.round(fpsFrames * 1000 / Math.max(1, now - fpsWindowStart));
     const fpsStatus = $("#fpsStatus");
-    if (fpsStatus) fpsStatus.textContent = "FPS " + fps + " · AUTO";
+    if (fpsStatus) fpsStatus.textContent = "FPS " + fps + " · " + Math.round(currentPixelRatio * 100) + "%";
     fpsFrames = 0;
     fpsWindowStart = now;
   }
