@@ -191,6 +191,30 @@ for(const x of [-.78,.78])box(world,.045,.62,.06,gold,x,1.6,7.12,false,false);
 // Low wall wash on the side boundaries and soft warm pools near the lobby.
 const lobbyGlow=new THREE.PointLight('#ffc879',1.6,10);lobbyGlow.position.set(0,3.6,-3.4);scene.add(lobbyGlow);
 
+
+// PHASE 4 — façade mullions, timber piers, exterior trees and final reference proportions.
+for(const side of [-1,1]){
+ const x1=side<0?-13.35:3.85,x2=side<0?-3.85:13.35;
+ // Continuous sill and transom rails make each façade bay read as framed glazing.
+ box(world,x2-x1,.09,.11,M.frame,(x1+x2)/2,.28,7.34,false,false);
+ box(world,x2-x1,.09,.11,M.frame,(x1+x2)/2,3.18,7.34,false,false);
+ for(let i=0;i<=6;i++){const x=x1+(x2-x1)*i/6;box(world,.075,2.94,.1,M.frame,x,1.73,7.29,false,false)}
+ // Vertical dark-oak piers at the ends of each wing, matching the lower façade.
+ for(const x of [side*13.28,side*3.72])box(world,.34,3.42,.36,M.wood,x,1.82,7.12,false,false);
+}
+// Clad the entrance surround in dark timber and make the central canopy edge glow.
+for(const x of [-3.55,3.55])box(world,.28,3.55,.42,M.wood,x,1.84,7.07,false,false);
+box(world,6.65,.14,.88,M.wood,0,3.48,7.53,false,false);
+line(world,-3.05,7.07,3.05,7.07,3.53,.055);
+// Low-level corner lights reinforce the two chamfered front corners.
+for(const x of [-13.05,13.05]){const l=new THREE.PointLight('#ffba69',.7,4);l.position.set(x,1.1,6.8);scene.add(l)}
+// Background landscaping: stylized evergreen and broadleaf trees outside the rear and side perimeter.
+function landscapeTree(x,z,h=4){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,h*.55,9),new THREE.MeshStandardMaterial({color:'#4d392b',roughness:1}));trunk.position.set(x,h*.275,z);world.add(trunk);
+ for(let i=0;i<5;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry(.72+(i%2)*.16,10,8),i%2?foliage:foliageLight);crown.scale.set(.9,1.25,.85);crown.position.set(x+Math.sin(i*1.3)*.55,h*.55+i*.38,z+Math.cos(i*1.3)*.48);world.add(crown)}
+}
+[[-17,-10],[-14,-11],[-10,-10],[10,-10],[14,-11],[17,-10],[-17,1],[17,1],[-17,9],[17,9]].forEach((p,i)=>landscapeTree(p[0],p[1],i%2?3.7:4.5));
+
 // Drag to orbit; wheel to zoom.
 const activePointers=new Map();let drag=false,lx=0,ly=0,pinchDistance=0;
 canvas.addEventListener('pointerdown',e=>{activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);if(activePointers.size===1){drag=true;lx=e.clientX;ly=e.clientY}else if(activePointers.size===2){drag=false;const p=[...activePointers.values()];pinchDistance=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
