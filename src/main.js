@@ -284,10 +284,10 @@ function screenTexture(title, mode = "dashboard", accent = "#58a6d2") {
     ctx.fillStyle = "#75909c"; ctx.font = "13px Arial"; ctx.fillText("AVP WORKSPACE  /  LIVE PREVIEW", 20, 68);
     if (mode === "calendar") {
       for (let i = 0; i < 7; i++) {
-        ctx.fillStyle = "#527180"; ctx.fillRect(20 + i * 94, 89, 70, 4);
+        ctx.fillStyle = "#527180"; ctx.fillRect(20 + i * 68, 89, 60, 4);
         for (let j = 0; j < 3; j++) {
           ctx.fillStyle = (i + j) % 3 === 0 ? accent : "#294450";
-          ctx.fillRect(20 + i * 94, 105 + j * 42, 70, 32);
+          ctx.fillRect(20 + i * 68, 105 + j * 42, 60, 32);
         }
       }
     } else if (mode === "inbox" || mode === "social") {
