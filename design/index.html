@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111820">
+<title>AVP OFFICE PRO — Duyệt thiết kế văn phòng</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#19242e;--line:#52616d;--gold:#e9bd68;--muted:#aebbc5;--ink:#f6f2e9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif}
+header{padding:18px clamp(16px,3vw,42px);border-bottom:1px solid #34414b;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.08em}.brand b{color:var(--gold)}a{color:var(--gold);text-decoration:none}
+main{max-width:1500px;margin:auto;padding:26px clamp(12px,2.5vw,34px) 60px}
+h1{font-size:clamp(25px,3vw,40px);margin:0 0 6px}h2{font-size:19px;margin:0 0 12px;color:var(--gold)}
+p{margin:4px 0 12px}.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid #3d4b56;border-radius:14px;padding:16px;margin:16px 0;overflow:hidden}
+.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.hero .panel{margin:0}
+svg{width:100%;height:auto;display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 10px;border-bottom:1px solid #394752;text-align:left}th{color:var(--gold)}
+.pill{display:inline-block;border:1px solid #7b6745;color:#f4d89e;padding:4px 9px;border-radius:99px;margin:3px 4px 3px 0;font-size:12px}
+.note{border-left:3px solid var(--gold);padding:9px 12px;background:#222e37;color:#d8e0e5;border-radius:4px}
+@media(max-width:900px){.hero,.grid{grid-template-columns:1fr}}@media print{body{background:white;color:#111}.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="brand"><b>▲</b> AVP OFFICE PRO</div><div class="muted">DESIGN REVIEW · PHƯƠNG ÁN BỐ TRÍ 01</div><a href="../">← Trang chính</a></header>
+<main>
+<h1>Phương án mặt bằng văn phòng</h1>
+<p class="muted">Trang duyệt riêng để chốt bố cục, thiết bị và hình học trước khi dựng mô hình 3D. Không thay đổi trang chủ.</p>
+<div class="hero">
+<section class="panel">
+<h2>01 · Sơ đồ mặt bằng — nhìn từ trên xuống</h2>
+<svg viewBox="0 0 1100 610" role="img" aria-label="Mặt bằng sơ bộ AVP Office Pro">
+<defs>
+ <pattern id="floor" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#34434d" stroke-width="1"/></pattern>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#765039"/><stop offset="1" stop-color="#3e2a20"/></linearGradient>
+</defs>
+<rect x="55" y="65" width="990" height="470" rx="18" fill="#d5c7ad" stroke="#d8e2e7" stroke-width="10"/>
+<rect x="65" y="75" width="970" height="450" rx="12" fill="url(#floor)"/>
+<!-- wings and center -->
+<rect x="80" y="95" width="355" height="410" rx="9" fill="#b8c4bd" fill-opacity=".18" stroke="#4e6670" stroke-width="4"/>
+<rect x="445" y="95" width="210" height="410" rx="8" fill="#4d5968" fill-opacity=".45" stroke="#d4ad68" stroke-width="4"/>
+<rect x="665" y="95" width="355" height="410" rx="9" fill="#b8c4bd" fill-opacity=".18" stroke="#4e6670" stroke-width="4"/>
+<!-- glass separators -->
+<path d="M438 95V505M662 95V505" stroke="#8dd0d0" stroke-width="5" stroke-dasharray="10 6"/>
+<!-- central feature wall -->
+<rect x="470" y="108" width="160" height="24" rx="3" fill="url(#wood)" stroke="#d7b46e"/>
+<text x="550" y="125" fill="#fff1cc" font-size="14" text-anchor="middle" font-weight="bold">VÁCH LOGO AVP</text>
+<text x="550" y="157" fill="#f4d99c" font-size="17" text-anchor="middle" font-weight="bold">AVP OFFICE PRO</text>
+<!-- lounge -->
+<g fill="#e8dfd0" stroke="#8e7d67" stroke-width="2"><rect x="480" y="185" width="58" height="38" rx="12"/><rect x="562" y="185" width="58" height="38" rx="12"/><ellipse cx="550" cy="205" rx="18" ry="12" fill="#a98b61"/></g>
+<text x="550" y="242" fill="#fff" font-size="13" text-anchor="middle">Khu tiếp khách</text>
+<!-- tree -->
+<circle cx="550" cy="345" r="54" fill="#263b2d" stroke="#efbd58" stroke-width="7"/><circle cx="550" cy="345" r="36" fill="#557c4d"/><circle cx="540" cy="333" r="15" fill="#769b58"/><circle cx="563" cy="354" r="17" fill="#719b53"/>
+<text x="550" y="415" fill="#fff" font-size="13" text-anchor="middle">Bồn cây trung tâm</text>
+<!-- room labels -->
+<g font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">
+<text x="255" y="125">VĂN PHÒNG 1 · CREATIVE</text><text x="842" y="125">VĂN PHÒNG 2 · OPERATIONS</text>
+</g>
+<!-- desks helper -->
+<g fill="#d8bd91" stroke="#735c40" stroke-width="2">
+<rect x="120" y="155" width="275" height="62" rx="5"/><rect x="120" y="278" width="275" height="62" rx="5"/><rect x="120" y="402" width="275" height="62" rx="5"/>
+<rect x="705" y="155" width="275" height="62" rx="5"/><rect x="705" y="278" width="275" height="62" rx="5"/><rect x="705" y="402" width="275" height="62" rx="5"/>
+</g>
+<!-- screens -->
+<g fill="#152a38" stroke="#72c4dc" stroke-width="2">
+<rect x="160" y="166" width="40" height="25"/><rect x="208" y="166" width="40" height="25"/><rect x="295" y="166" width="40" height="25"/><rect x="343" y="166" width="40" height="25"/>
+<rect x="180" y="290" width="45" height="25"/><rect x="300" y="290" width="45" height="25"/>
+<rect x="143" y="413" width="38" height="25"/><rect x="188" y="413" width="38" height="25"/><rect x="233" y="413" width="38" height="25"/><rect x="278" y="413" width="38" height="25"/><rect x="323" y="413" width="38" height="25"/>
+<rect x="735" y="166" width="38" height="25"/><rect x="780" y="166" width="38" height="25"/><rect x="865" y="166" width="38" height="25"/><rect x="910" y="166" width="38" height="25"/><rect x="955" y="166" width="18" height="25"/>
+<rect x="735" y="290" width="38" height="25"/><rect x="780" y="290" width="38" height="25"/><rect x="865" y="290" width="38" height="25"/><rect x="910" y="290" width="38" height="25"/>
+<rect x="755" y="413" width="40" height="25"/><rect x="805" y="413" width="40" height="25"/><rect x="880" y="413" width="40" height="25"/><rect x="930" y="413" width="40" height="25"/>
+</g>
+<g fill="#17212a" stroke="#a9b5bb" stroke-width="2"><circle cx="180" cy="235" r="13"/><circle cx="335" cy="235" r="13"/><circle cx="180" cy="358" r="13"/><circle cx="335" cy="358" r="13"/><circle cx="180" cy="480" r="13"/><circle cx="335" cy="480" r="13"/><circle cx="755" cy="235" r="13"/><circle cx="925" cy="235" r="13"/><circle cx="755" cy="358" r="13"/><circle cx="925" cy="358" r="13"/><circle cx="755" cy="480" r="13"/><circle cx="925" cy="480" r="13"/></g>
+<g fill="#fff" font-size="14" text-anchor="middle" font-weight="bold">
+<text x="255" y="205">Ý TƯỞNG · 4 MÀN HÌNH</text><text x="255" y="328">NỘI DUNG · 2 MÀN HÌNH</text><text x="255" y="452">SẢN XUẤT VIDEO · 5 MÀN HÌNH</text>
+<text x="842" y="205">QUẢN TRỊ WEBSITE · 5 MÀN HÌNH</text><text x="842" y="328">KÊNH LIÊN HỆ · BIỂU TƯỢNG</text><text x="842" y="452">CHĂM SÓC KHÁCH HÀNG · 4 MÀN HÌNH</text>
+</g>
+<!-- entry and door swing -->
+<rect x="465" y="510" width="170" height="22" fill="#101820" stroke="#efbd58" stroke-width="3"/>
+<path d="M465 510L550 475L635 510" fill="none" stroke="#efbd58" stroke-width="3"/>
+<text x="550" y="558" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">CỬA CHÍNH 2 CÁNH · TRỤC GIỮA</text>
+<text x="550" y="35" fill="#e9bd68" font-size="16" text-anchor="middle">PHÍA SAU / LỐI KỸ THUẬT</text>
+</svg>
+<p class="muted">Sơ đồ vị trí minh họa theo ảnh tham chiếu; chưa phải bản vẽ thi công theo tỷ lệ đo đạc.</p>
+</section>
+<section class="panel">
+<h2>02 · Thông số đang chốt để duyệt</h2>
+<table><tbody>
+<tr><th>Hạng mục</th><th>Số lượng</th></tr>
+<tr><td>Khu chức năng</td><td>6</td></tr><tr><td>Khu trung tâm</td><td>1</td></tr>
+<tr><td>Màn hình theo ảnh</td><td>20</td></tr><tr><td>Bàn làm việc</td><td>6</td></tr>
+<tr><td>Ghế làm việc</td><td>12</td></tr><tr><td>Ghế tiếp khách</td><td>2</td></tr>
+<tr><td>Bàn trà</td><td>1</td></tr><tr><td>Máy quay / tripod</td><td>1 bộ</td></tr>
+<tr><td>Màn hình xanh</td><td>1</td></tr><tr><td>Cửa chính</td><td>1 bộ · 2 cánh</td></tr>
+</tbody></table>
+<h2 style="margin-top:22px">03 · Kích thước đề xuất</h2>
+<table><tbody><tr><th>Hạng mục</th><th>Kích thước</th></tr>
+<tr><td>Tổng thể</td><td>28 × 15 m</td></tr><tr><td>Cánh trái</td><td>11 × 15 m</td></tr>
+<tr><td>Trung tâm</td><td>6 × 15 m</td></tr><tr><td>Cánh phải</td><td>11 × 15 m</td></tr>
+<tr><td>Chiều cao tham chiếu</td><td>4,5 m</td></tr></tbody></table>
+<p class="note">Kích thước là giả định thiết kế để dựng mô hình, không được đo từ ảnh. Cần duyệt trước khi khóa tỷ lệ 3D.</p>
+</section>
+</div>
+<section class="panel">
+<h2>04 · Chi tiết bố trí theo từng phòng</h2>
+<div class="grid">
+<div><span class="pill">CREATIVE STUDIO</span><table><tr><th>Khu</th><th>Bàn</th><th>Màn hình</th><th>Ghế</th></tr><tr><td>Ý tưởng</td><td>1</td><td>4 (2 cụm × 2)</td><td>2</td></tr><tr><td>Nội dung</td><td>1</td><td>2</td><td>2</td></tr><tr><td>Sản xuất video</td><td>1</td><td>5 (1 hàng)</td><td>2</td></tr></table></div>
+<div><span class="pill">OPERATIONS CENTER</span><table><tr><th>Khu</th><th>Bàn</th><th>Màn hình</th><th>Ghế</th></tr><tr><td>Quản trị website</td><td>1</td><td>5 (2 + 3)</td><td>2</td></tr><tr><td>Kênh liên hệ</td><td>1</td><td>0 (4 biểu tượng)</td><td>2</td></tr><tr><td>Chăm sóc khách hàng</td><td>1</td><td>4 (2 cụm × 2)</td><td>2</td></tr></table></div>
+</div>
+</section>
+<section class="panel">
+<h2>05 · Kiến trúc, cửa, kính và ánh sáng</h2>
+<div class="grid">
+<div><b>Hệ cửa / vách</b><p class="muted">Một bộ cửa kính chính hai cánh đặt giữa mặt tiền. Mặt tiền hai bên dùng các ô kính cố định chia khung. Hai vách kính dọc ngăn cánh trái/phải với sảnh trung tâm. Hai mặt hông có hệ kính dài. Cửa thông phòng phụ cần chốt theo mặt bằng cuối.</p></div>
+<div><b>Đèn và đường bo</b><p class="muted">LED vàng chạy dọc hai cạnh tường bao; đèn hắt đứng tại trụ mặt tiền; LED dọc vách logo; LED vòng quanh bồn cây; đèn trụ sân vườn. Góc ngoài công trình vát chéo; cạnh bàn bo nhẹ; bồn cây tròn; bậc thềm chạy ngang theo trục cửa.</p></div>
+</div>
+<div><span class="pill">Gỗ nâu tối</span><span class="pill">Kính khung đen</span><span class="pill">Sàn đá sáng</span><span class="pill">LED vàng ấm</span><span class="pill">Kim loại xám than</span></div>
+</section>
+<section class="panel">
+<h2>06 · Các điểm cần duyệt trước khi dựng 3D</h2>
+<table><tbody>
+<tr><th>Điểm cần chốt</th><th>Phương án hiện tại</th><th>Trạng thái</th></tr>
+<tr><td>Tỷ lệ công trình</td><td>28 × 15 × 4,5 m (đề xuất)</td><td>Chờ duyệt</td></tr>
+<tr><td>Vị trí 6 phòng chức năng</td><td>3 phòng trái, 3 phòng phải</td><td>Theo ảnh</td></tr>
+<tr><td>Cửa chính</td><td>Giữa mặt tiền, hai cánh kính</td><td>Theo ảnh</td></tr>
+<tr><td>Cửa phụ qua vách kính</td><td>Chưa xác định số lượng</td><td>Cần chốt</td></tr>
+<tr><td>Hệ khung kính và góc vát</td><td>Khung tối, hai đầu vát chéo</td><td>Cần chốt kích thước</td></tr>
+<tr><td>Đèn viền và đèn trang trí</td><td>Ánh sáng vàng ấm</td><td>Theo ảnh</td></tr>
+</tbody></table>
+<p class="note">Đây là trang duyệt bố cục. Sau khi chốt, bản dựng 3D sẽ bám đúng sơ đồ, số thiết bị, vị trí cửa, khung kính, đèn và vật liệu tại đây; không tự thêm phòng hoặc thay đổi bố cục.</p>
+</section>
+</main></body></html>
